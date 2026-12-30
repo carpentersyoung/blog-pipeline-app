@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>블로그 파이프라인</title>
+<meta name="theme-color" content="#081525">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="블로그 파이프라인">
+<meta name="description" content="블로그 운영 현황을 보여 주는 정적 웹 앱입니다.">
+<style>
+:root{
+  --bg:#081525;--card:#11243c;--line:rgba(148,163,184,.22);
+  --ink:#f8fafc;--muted:#9fb0c6;--accent:#facc15;--emerald:#10b981;--amber:#f59e0b;--rose:#ef4444;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6;
+  background:radial-gradient(ellipse at 50% 0%,#163354 0%,#0a1b2e 42%,#071220 100%) fixed;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 56px}
+header{padding:20px 0 8px}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:-.4px}
+.sub{color:var(--muted);font-size:12.5px;margin:0}
+.statusbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--muted)}
+.pill b{color:var(--ink)}
+nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);background:rgba(8,21,37,.88);padding:10px 0;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+@media(min-width:640px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tab{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--muted);border-radius:10px;padding:9px 6px;font-size:12.5px;font-weight:700;cursor:pointer}
+.tab .tn{font-size:11px;opacity:.85}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#0f1828}
+section{display:none;padding-top:16px}
+section.on{display:block}
+h2{font-size:16px;margin:0 0 4px}
+h2.qhead{margin-top:22px}
+h3{font-size:13.5px;margin:0 0 8px;color:#dbe6f4}
+.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+code{background:rgba(255,255,255,.08);border-radius:4px;padding:1px 5px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.tw{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.knum{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.klabel{font-size:12px;color:var(--muted);font-weight:700}
+.kpi.k-ok .knum{color:var(--emerald)} .kpi.k-red .knum{color:var(--rose)}
+.kpi.k-warn .knum{color:var(--amber)} .kpi.k-gray .knum{color:#9fb0c6}
+.brow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.brow.red{border-color:rgba(239,68,68,.5);box-shadow:0 0 0 2px rgba(239,68,68,.10)}
+.brow.merged{opacity:.62}
+.dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:#64748b}
+.dot.ok{background:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+.dot.red{background:var(--rose);box-shadow:0 0 0 3px rgba(239,68,68,.16)}
+.dot.warn{background:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,.16)}
+.bmain{flex:1 1 auto;min-width:0}
+.bname{font-size:13.5px;font-weight:800}
+.bmeta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.10);color:var(--muted);white-space:nowrap}
+.badge.ok{background:rgba(16,185,129,.16);color:#6ee7b7}
+.badge.red{background:rgba(239,68,68,.18);color:#fca5a5}
+.badge.warn{background:rgba(245,158,11,.18);color:#fcd34d}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;overflow:hidden}
+.pcard.draft{border-color:rgba(245,158,11,.45)}
+.phead{width:100%;display:flex;align-items:flex-start;gap:8px;background:none;border:0;color:var(--ink);
+  padding:12px 14px 6px;text-align:left;font:inherit;cursor:pointer}
+.ptitle{flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pblog{display:inline-block;font-size:10.5px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.08);
+  border-radius:999px;padding:1px 7px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.pbar{height:5px;background:rgba(255,255,255,.09);margin:2px 14px 0;border-radius:999px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:999px}
+.pcard.draft .pbar i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.pcount{font-size:11px;color:var(--muted);padding:5px 14px 10px;font-variant-numeric:tabular-nums}
+.pbody{display:none;padding:0 14px 12px;border-top:1px solid rgba(255,255,255,.07)}
+.pcard.open .pbody{display:block}
+.psteps{list-style:none;margin:10px 0 0;padding:0}
+.psteps li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.psteps li:last-child{border-bottom:0}
+.pnum{flex:0 0 auto;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;
+  font-weight:800;background:#334155;color:#cbd5e1;margin-top:1px}
+.psteps li.on .pnum{background:rgba(16,185,129,.9);color:#04241a}
+.pmain{flex:1 1 auto;min-width:0}
+.pname{font-size:12.5px;font-weight:700}
+.psteps li:not(.on) .pname{color:var(--muted);font-weight:600}
+.pcheck{font-size:11px;color:var(--muted)}
+.pmark{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;
+  background:rgba(255,255,255,.08);color:var(--muted)}
+.psteps li.on .pmark{background:rgba(16,185,129,.16);color:#6ee7b7}
+.pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-block;font-size:12px;font-weight:800;text-decoration:none;border-radius:9px;padding:7px 12px;
+  background:var(--accent);color:#0f1828}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
+.btn.off{background:rgba(255,255,255,.05);color:var(--muted);border:1px dashed var(--line)}
+.steps{list-style:none;padding:0;margin:0 0 12px}
+.steps li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 6px}
+.snum{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;background:#334155;color:#e2e8f0}
+.sname{font-size:13.5px;font-weight:700}
+.smeta{font-size:11.5px;color:var(--muted)}
+.authbox{border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.08);border-radius:12px;padding:14px 16px;margin:16px 0 0}
+.authbox .t{font-size:12.5px;font-weight:800;color:#fca5a5;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.authbox p{margin:0;font-size:12.5px}
+.authbox ul{margin:8px 0 0;padding-left:18px;font-size:12.5px}
+.authbox li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{color:var(--muted);font-size:11.5px;font-weight:800;white-space:nowrap}
+td a{color:#fcd34d;text-decoration:none}
+.topicgrid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:720px){.topicgrid{grid-template-columns:repeat(2,1fr)}}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.trow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.trow:last-child{border-bottom:0}
+.ttext{flex:1 1 auto;min-width:0;font-size:12.5px}
+.twhy{font-size:11px;color:var(--muted)}
+.tstat{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.10);color:var(--muted);white-space:nowrap}
+.tstat.done{background:rgba(16,185,129,.16);color:#6ee7b7}
+.tstat.wait{background:rgba(245,158,11,.18);color:#fcd34d}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12.5px}
+.kv b{color:var(--muted);font-weight:700;white-space:nowrap}
+.grow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.grow:last-child{border-bottom:0}
+.gname{flex:0 0 auto;font-size:12.5px;font-weight:800;min-width:96px}
+.grule{flex:1 1 auto;font-size:12px;color:#dbe6f4}
+.who{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px}
+.who.code{background:rgba(16,185,129,.16);color:#6ee7b7}
+.who.eye{background:rgba(148,163,184,.18);color:#cbd5e1}
+
+@media print{
+  body{background:#081525;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  nav{display:none}
+  header{padding-top:0}
+  section{display:block!important;padding-top:10px}
+  section+section{padding-top:18px}
+  .card,.brow,.authbox,.topic,.kpi,.pcard{break-inside:avoid}
+  .pbody{display:block!important}
+  .wrap{max-width:none;padding:0 4px 10px}
+  h2{break-after:avoid}
+}
+.kline{font-size:12.5px;margin:0 0 6px}
+.kline.muted,.kval.muted{color:var(--muted)}
+.krow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12.5px}
+.kname{flex:1 1 auto;min-width:0;font-weight:700}
+.kval{flex:0 0 auto;text-align:right;color:#dbe6f4}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>블로그 파이프라인</h1>
+    <p class="sub" id="subline">설정을 불러오는 중입니다.</p>
+    <div class="statusbar" id="statusBar"></div>
+  </header>
+
+  <nav><div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="board" aria-selected="true" aria-label="발행 보드"><span class="tn">①</span>발행 보드</button>
+    <button class="tab" role="tab" data-tab="search" aria-selected="false" aria-label="검색 등록"><span class="tn">②</span>검색 등록</button>
+    <button class="tab" role="tab" data-tab="topics" aria-selected="false" aria-label="주제 창고"><span class="tn">③</span>주제 창고</button>
+    <button class="tab" role="tab" data-tab="rules" aria-selected="false" aria-label="규칙과 로그"><span class="tn">④</span>규칙·로그</button>
+  </div></nav>
+
+  <section id="board" class="on">
+    <div class="kpis" id="kpiRow"></div>
+    <h2>블로그별 발행 상태</h2>
+    <p class="lead" id="boardLead">마지막 발행에서 오늘까지 며칠 비었는지 봅니다.</p>
+    <div id="blogList"></div>
+
+    <h2 class="qhead">글별 제작 보드 (5단계)</h2>
+    <p class="lead" id="postLead">글 한 장을 누르면 5단계가 펼쳐집니다.</p>
+    <div id="postList"></div>
+
+    <h2 class="qhead">주간 품질 진화</h2>
+    <p class="lead" id="kaizenLead">일요일 21:00 회고와 연결된 카드입니다.</p>
+    <div class="card" id="kaizenCard"></div>
+
+    <h2 class="qhead">한 편이 나가기까지 5단계</h2>
+    <p class="lead">단계별 담당은 이 화면에 포함된 데이터 기준으로 표시합니다.</p>
+    <ol class="steps" id="stageList"></ol>
+
+    <div class="authbox" id="authBox"></div>
+  </section>
+
+  <section id="search">
+    <h2>검색 등록 현황판 (O/X)</h2>
+    <p class="lead" id="searchLead">사이트맵·RSS는 실제 응답 코드이고, 서치어드바이저·서치콘솔은 등록 화면에서만 확인됩니다.</p>
+    <div class="card tw"><table id="searchTable">
+      <thead><tr><th>블로그</th><th>서치어드바이저</th><th>서치콘솔</th><th>사이트맵</th><th>RSS</th></tr></thead>
+      <tbody></tbody></table></div>
+    <p class="note" id="searchNote"></p>
+  </section>
+
+  <section id="topics">
+    <h2>주제 창고 &amp; 우선순위</h2>
+    <p class="lead" id="topicLead">채널별 후보와 점수입니다.</p>
+    <div class="topicgrid" id="topicGrid"></div>
+  </section>
+
+  <section id="rules">
+    <h2>규칙·게이트</h2>
+    <p class="lead">발행 전에 코드가 막는 것과 사람이 보는 것을 나눠 둡니다.</p>
+    <div class="card"><div id="gateList"></div></div>
+    <h2 class="qhead">발행 편성과 알림</h2>
+    <div class="card"><div class="kv" id="publishKv"></div></div>
+    <h2 class="qhead">주제 채점표</h2>
+    <div class="card tw"><table id="scoreTable"><thead><tr><th>항목</th><th>배점</th></tr></thead><tbody></tbody></table>
+      <p class="note" id="scoreNote"></p></div>
+    <h2 class="qhead">최근 발행 기록</h2>
+    <div class="card tw"><table id="logTable"><thead><tr><th>시각</th><th>블로그</th><th>글</th></tr></thead><tbody></tbody></table>
+      <p class="note" id="logNote"></p></div>
+  </section>
+</div>
+<script>
+/* 자동 생성 파일 — 직접 고치지 않는다. tools/build_data.py 가 만든다. */
+window.APP_DATA = {
+  "meta": {
+    "version": "1.1.0",
+    "built_at": "2026-12-30 12:23",
+    "rss_fetched_at": "2026-12-30T12:04:43+09:00",
+    "today": "2026-12-30"
+  },
+  "rules": {
+    "version": "1.1.0",
+    "note": "숫자와 문구는 이 파일 한 곳에만 둔다. 화면은 읽기만 한다.",
+    "publish": {
+      "slot_time": "14:00",
+      "daily_per_blog": 1,
+      "blogs_in_cycle": [
+        "blog1",
+        "blog2",
+        "blog4",
+        "blog5"
+      ],
+      "naver_ratio_info_link": "7:3",
+      "naver_mode": "임시저장"
+    },
+    "gap_alert": {
+      "warn_days": 1,
+      "red_days": 2,
+      "note": "마지막 발행에서 오늘까지 며칠 비었는지로 판단한다. 2일 이상이면 빨간 경보."
+    },
+    "phone_alert": {
+      "start": "14:00",
+      "end": "23:30",
+      "morning_forbidden": true,
+      "note": "오전 00:00~13:59는 전화 금지. 채팅만 남긴다."
+    },
+    "auth_recovery_route": {
+      "id": "auth_recovery_route",
+      "badge_ok": "인증 정상",
+      "badge_expired": "인증 만료 — 운영자 확인 필요",
+      "badge_unknown": "인증 확인 전",
+      "fixed_notice": "인증 상태 확인이 필요합니다.",
+      "message": "로그인 상태를 확인할 수 없습니다. 계정 소유자가 서비스의 공식 화면에서 확인한 뒤 다시 점검합니다.",
+      "steps": [
+        "계정 소유자가 서비스의 공식 화면에서 로그인 상태를 직접 확인합니다.",
+        "2차 인증, 캡차 또는 접근 경고가 나오면 자동 재시도하지 않고 멈춥니다.",
+        "앱에서 상태를 다시 확인합니다."
+      ],
+      "first_time_note": "계정 확인이 필요하면 계정 소유자가 직접 확인합니다.",
+      "retry_times": [
+        "14:00",
+        "18:00",
+        "22:00"
+      ],
+      "stop_on": [
+        "세션 만료",
+        "2차 인증 요구",
+        "수신 캡차",
+        "비정상 접근 안내"
+      ],
+      "no_retry_note": "자동으로 계속 시도하지 않는다. 반복 시도는 계정 잠금 위험이 있다."
+    },
+    "gates": [
+      {
+        "id": "ai_tone",
+        "name": "AI 티 0",
+        "rule": "보고서체·뻔한 정리형 기호 금지 · 짧은 문단 · 문단 사이 두 줄 · 인용구 요약 박스",
+        "who": "code"
+      },
+      {
+        "id": "hook_2lines",
+        "name": "첫 2~3줄 직격",
+        "rule": "인사말 0글자 · 결론·숫자·기한부터",
+        "who": "code"
+      },
+      {
+        "id": "visuals",
+        "name": "시각 자료",
+        "rule": "실제 화면 캡처 4~6장 + 빨간 동그라미·번호 + 비교표",
+        "who": "eye"
+      },
+      {
+        "id": "evidence",
+        "name": "고유 증거",
+        "rule": "이 글에서만 얻는 계산·실제 화면·기한이 없으면 폐기",
+        "who": "eye"
+      },
+      {
+        "id": "privacy",
+        "name": "개인정보 0글자",
+        "rule": "개인 식별 정보와 계정 정보가 포함되지 않았는지 확인합니다.",
+        "who": "code"
+      },
+      {
+        "id": "close_line",
+        "name": "마무리 1줄",
+        "rule": "'도움이 되셨다면' 금지 · 바로 실행할 다음 행동 1줄",
+        "who": "code"
+      },
+      {
+        "name": "AI식 개조식",
+        "rule": "번호·첫째/둘째 나열 3개 이상 연속 또는 5개 초과 = 경고 · 나열이 본문 절반 이상 + 항목 한 줄(40자 이하) = 실패",
+        "who": "code"
+      }
+    ],
+    "topic_score": {
+      "pass": 70,
+      "rescan": "08:00",
+      "items": [
+        {
+          "name": "검색·급등 수요",
+          "points": 30
+        },
+        {
+          "name": "상위 1~3등 빈틈",
+          "points": 25
+        },
+        {
+          "name": "실물 증거·차별화",
+          "points": 20
+        },
+        {
+          "name": "시청자 효용",
+          "points": 15
+        },
+        {
+          "name": "다양성",
+          "points": 10
+        }
+      ]
+    },
+    "kaizen": {
+      "research_range": "10~20편",
+      "steps": [
+        "우리 조건 일치",
+        "2곳 이상 교차 확인 + 공식 정책/실제 후기",
+        "소규모 시험 → 숫자 오르면 고정, 아니면 폐기"
+      ]
+    },
+    "search_registration": {
+      "naver_searchadvisor": "피클 보고(2026-12-30) 기준 4곳 삽입·검증 완료",
+      "google_search_console": "확인 전 — 자동 점검 경로 없음",
+      "note": "사이트맵·RSS가 200으로 열린다고 검색 등록이 된 것은 아니다."
+    },
+    "privacy_gate": {
+      "command": "python3 tools/check_privacy.py $(git ls-files)",
+      "list_file": "config/privacy.private.json",
+      "note": "비공개 목록은 공개 저장소에 올리지 않는다. 목록이 없으면 통과시키지 않는다(exit 2)."
+    },
+    "publish_policy": {
+      "tistory_auto_publish": true,
+      "tistory_pre_approval": false,
+      "tistory_basis": "12/29 앱 챗 확정: '롱폼만 나에게 검수 받고 올려' — 티스토리·쇼츠는 검수 후 바로 공개",
+      "youtube_policy": "PAUSE + 사전 승인 (이 앱 범위 아님)",
+      "app_executes_publish": false,
+      "note": "이 앱은 발행을 실행하지 않는다. 실행은 피클이 approved/ 를 집행한다."
+    },
+    "feedback": {
+      "channel": "mailto",
+      "to": "",
+      "to_note": "받는 사람 미정 — 대표 확인 필요. 개인 메일 주소는 개인정보 0건 규칙 때문에 화면·코드에 넣지 않는다.",
+      "subject_prefix": "[블로그 개선 피드백] ",
+      "body_hint": "개선점: ",
+      "worker": "보류 — Cloudflare Worker 연결은 하지 않는다(YT 앱과 같은 이유)",
+      "label": "개선 피드백",
+      "empty_to_note": "받는 사람 칸이 비어 있습니다. 보낼 곳을 한 번만 정해 주시면 그 주소로 채웁니다."
+    },
+    "ai_list_gate": {
+      "warn_run": 3,
+      "warn_items": 5,
+      "fail_share": 0.5,
+      "fail_max_len": 40,
+      "why": "대표님 글은 문장으로 이어지는 서술체다. 번호 나열이 3개 이상 연속되거나 한 글에 5개를 넘으면 AI가 쓴 개조식 냄새가 난다. 나열이 본문의 절반을 넘고 항목이 한 줄(40자 이하)이면 설명 없는 목록이라 읽는 흐름이 끊긴다. 실패는 나열이 5개 이상일 때만 본다(짧은 글의 3개 나열까지 실패로 몰지 않는다).",
+      "fail_min_items": 5
+    }
+  },
+  "stages": [
+    {
+      "n": 1,
+      "id": "draft",
+      "name": "초안",
+      "role": "produce",
+      "check": "주제 점수 70점 이상 · 고유 증거 1개 이상"
+    },
+    {
+      "n": 2,
+      "id": "qa1",
+      "name": "1차 검수·수정",
+      "role": "qa1",
+      "check": "AI 티 0 · 개인정보 0 · 첫 2~3줄 직격"
+    },
+    {
+      "n": 3,
+      "id": "fix2",
+      "name": "2차 재검수",
+      "role": "produce",
+      "check": "지적 반영 · 캡처 4~6장 + 번호"
+    },
+    {
+      "n": 4,
+      "id": "final",
+      "name": "최종 검수",
+      "role": "final_qa",
+      "check": "게이트 전 항목 · 발행 문구 확인"
+    },
+    {
+      "n": 5,
+      "id": "publish",
+      "name": "자동 공개 발행",
+      "role": "publish",
+      "check": "14:00 배치 · 공개 URL 기록"
+    }
+  ],
+  "roles": {
+    "produce": {
+      "owner": "인스팅트",
+      "label": "제작·발행"
+    },
+    "qa1": {
+      "owner": "몽실이",
+      "label": "1차 검수"
+    },
+    "final_qa": {
+      "owner": "어이피클",
+      "label": "최종 검수"
+    },
+    "publish": {
+      "owner": "어이피클",
+      "label": "백업 발행·전화 알림"
+    },
+    "approve": {
+      "owner": "대표님",
+      "label": "공개 게시 승인"
+    }
+  },
+  "blogs": [
+    {
+      "id": "blog1",
+      "label": "1호점",
+      "name": "나미꼬의 실전 노트",
+      "url": "https://namikko-note.tistory.com",
+      "rss": "https://namikko-note.tistory.com/rss",
+      "sitemap": "https://namikko-note.tistory.com/sitemap.xml",
+      "status": "active"
+    },
+    {
+      "id": "blog2",
+      "label": "2호점",
+      "name": "나미꼬의 AI 실전노트",
+      "url": "https://namikko-ai.tistory.com",
+      "rss": "https://namikko-ai.tistory.com/rss",
+      "sitemap": "https://namikko-ai.tistory.com/sitemap.xml",
+      "status": "active"
+    },
+    {
+      "id": "blog3",
+      "label": "3호점",
+      "name": "나미꼬의 고정비 노트",
+      "url": "https://namikko-save.tistory.com",
+      "rss": "https://namikko-save.tistory.com/rss",
+      "sitemap": "https://namikko-save.tistory.com/sitemap.xml",
+      "status": "merged",
+      "merged_into": "blog1",
+      "note": "1호점으로 통합 — 발행 대상에서 뺀다"
+    },
+    {
+      "id": "blog4",
+      "label": "4호점",
+      "name": "나미꼬의 은퇴 노트",
+      "url": "https://namikko-senior.tistory.com",
+      "rss": "https://namikko-senior.tistory.com/rss",
+      "sitemap": "https://namikko-senior.tistory.com/sitemap.xml",
+      "status": "active"
+    },
+    {
+      "id": "blog5",
+      "label": "5호점",
+      "name": "나미꼬의 자동차 노트",
+      "url": "https://namikko-car.tistory.com",
+      "rss": "https://namikko-car.tistory.com/rss",
+      "sitemap": "https://namikko-car.tistory.com/sitemap.xml",
+      "status": "active"
+    },
+    {
+      "id": "naver",
+      "label": "네이버",
+      "name": "나미꼬의 세살다방",
+      "url": "https://m.blog.naver.com/3yearsold_cafe",
+      "rss": "",
+      "sitemap": "",
+      "status": "manual",
+      "note": "RSS 없음 · 로그인해야 확인 · 임시저장까지만"
+    }
+  ],
+  "board": [
+    {
+      "id": "blog1",
+      "label": "1호점",
+      "name": "나미꼬의 실전 노트",
+      "url": "https://namikko-note.tistory.com",
+      "status": "active",
+      "merged_into": null,
+      "note": "",
+      "checked": true,
+      "rss_code": 200,
+      "sitemap_code": 200,
+      "post_count": 10,
+      "last_title": "2026년 연말정산 부양가족 기본공제, 소득 100만원·총급여 500만원 기준",
+      "last_link": "https://namikko-note.tistory.com/16",
+      "last_at": "2026-12-30T11:03:39+09:00",
+      "gap_days": 0,
+      "gap_state": "ok",
+      "today_published": true
+    },
+    {
+      "id": "blog2",
+      "label": "2호점",
+      "name": "나미꼬의 AI 실전노트",
+      "url": "https://namikko-ai.tistory.com",
+      "status": "active",
+      "merged_into": null,
+      "note": "",
+      "checked": true,
+      "rss_code": 200,
+      "sitemap_code": 200,
+      "post_count": 1,
+      "last_title": "무료 AI 공지문 실측: 짧은 공지는 한 번이면 충분했다",
+      "last_link": "https://namikko-ai.tistory.com/1",
+      "last_at": "2026-12-30T11:39:25+09:00",
+      "gap_days": 0,
+      "gap_state": "ok",
+      "today_published": true
+    },
+    {
+      "id": "blog3",
+      "label": "3호점",
+      "name": "나미꼬의 고정비 노트",
+      "url": "https://namikko-save.tistory.com",
+      "status": "merged",
+      "merged_into": "blog1",
+      "note": "1호점으로 통합 — 발행 대상에서 뺀다",
+      "checked": true,
+      "rss_code": 200,
+      "sitemap_code": 200,
+      "post_count": 0,
+      "last_title": "",
+      "last_link": "",
+      "last_at": "",
+      "gap_days": null,
+      "gap_state": "merged",
+      "today_published": false
+    },
+    {
+      "id": "blog4",
+      "label": "4호점",
+      "name": "나미꼬의 은퇴 노트",
+      "url": "https://namikko-senior.tistory.com",
+      "status": "active",
+      "merged_into": null,
+      "note": "",
+      "checked": true,
+      "rss_code": 200,
+      "sitemap_code": 200,
+      "post_count": 2,
+      "last_title": "2027년 기초연금, 1월엔 오르고 4월엔 내려갈 수 있습니다 — 38만 원은 아직 국회 통과 전",
+      "last_link": "https://namikko-senior.tistory.com/2",
+      "last_at": "2026-12-30T12:01:31+09:00",
+      "gap_days": 0,
+      "gap_state": "ok",
+      "today_published": true
+    },
+    {
+      "id": "blog5",
+      "label": "5호점",
+      "name": "나미꼬의 자동차 노트",
+      "url": "https://namikko-car.tistory.com",
+      "status": "active",
+      "merged_into": null,
+      "note": "",
+      "checked": true,
+      "rss_code": 200,
+      "sitemap_code": 200,
+      "post_count": 1,
+      "last_title": "12월 31일 지나면 차값 오른다 — 하이브리드 100만·전기차 세제 혜택·보조금 기준 총정리",
+      "last_link": "https://namikko-car.tistory.com/1",
+      "last_at": "2026-12-26T14:34:34+09:00",
+      "gap_days": 4,
+      "gap_state": "red",
+      "today_published": false
+    },
+    {
+      "id": "naver",
+      "label": "네이버",
+      "name": "나미꼬의 세살다방",
+      "url": "https://m.blog.naver.com/3yearsold_cafe",
+      "status": "manual",
+      "merged_into": null,
+      "note": "RSS 없음 · 로그인해야 확인 · 임시저장까지만",
+      "checked": false,
+      "rss_code": null,
+      "sitemap_code": null,
+      "post_count": 0,
+      "last_title": "",
+      "last_link": "",
+      "last_at": "",
+      "gap_days": null,
+      "gap_state": "unknown",
+      "today_published": false
+    }
+  ],
+  "search": [
+    {
+      "id": "blog1",
+      "label": "1호점",
+      "name": "나미꼬의 실전 노트",
+      "manual": false,
+      "sitemap": 200,
+      "rss": 200,
+      "advisor": "O",
+      "advisor_note": "피클 보고(2026-12-30) 기준 4곳 삽입·검증 완료",
+      "console": "?",
+      "console_note": "확인 전 — 자동 점검 경로 없음"
+    },
+    {
+      "id": "blog2",
+      "label": "2호점",
+      "name": "나미꼬의 AI 실전노트",
+      "manual": false,
+      "sitemap": 200,
+      "rss": 200,
+      "advisor": "O",
+      "advisor_note": "피클 보고(2026-12-30) 기준 4곳 삽입·검증 완료",
+      "console": "?",
+      "console_note": "확인 전 — 자동 점검 경로 없음"
+    },
+    {
+      "id": "blog4",
+      "label": "4호점",
+      "name": "나미꼬의 은퇴 노트",
+      "manual": false,
+      "sitemap": 200,
+      "rss": 200,
+      "advisor": "O",
+      "advisor_note": "피클 보고(2026-12-30) 기준 4곳 삽입·검증 완료",
+      "console": "?",
+      "console_note": "확인 전 — 자동 점검 경로 없음"
+    },
+    {
+      "id": "blog5",
+      "label": "5호점",
+      "name": "나미꼬의 자동차 노트",
+      "manual": false,
+      "sitemap": 200,
+      "rss": 200,
+      "advisor": "O",
+      "advisor_note": "피클 보고(2026-12-30) 기준 4곳 삽입·검증 완료",
+      "console": "?",
+      "console_note": "확인 전 — 자동 점검 경로 없음"
+    },
+    {
+      "id": "naver",
+      "label": "네이버",
+      "name": "나미꼬의 세살다방",
+      "manual": true,
+      "sitemap": null,
+      "rss": null,
+      "advisor": "?",
+      "advisor_note": "피클 보고(2026-12-30) 기준 4곳 삽입·검증 완료",
+      "console": "?",
+      "console_note": "확인 전 — 자동 점검 경로 없음"
+    }
+  ],
+  "summary": {
+    "active_count": 4,
+    "today_count": 3,
+    "red_count": 1,
+    "red_labels": [
+      "5호점"
+    ],
+    "gap_max": 4
+  },
+  "topics": [
+    {
+      "id": "blog1",
+      "candidates": [
+        {
+          "text": "2026년 연말정산 부양가족 기본공제 (소득 100만원 기준)",
+          "score": 82,
+          "why": "소득 기준 숫자로 계산 가능",
+          "status": "게시"
+        },
+        {
+          "text": "월세 70만원, 2026년 연말정산 세액공제 17%",
+          "score": 78,
+          "why": "실제 월세 금액",
+          "status": "게시"
+        },
+        {
+          "text": "2027년 소상공인 정책자금 4조 5,500억, 신청 기한",
+          "score": 74,
+          "why": "공고 기한 있음",
+          "status": "게시"
+        }
+      ]
+    },
+    {
+      "id": "blog2",
+      "candidates": [
+        {
+          "text": "무료 AI 공지문 실측: 짧은 공지는 한 번이면 충분했다",
+          "score": 75,
+          "why": "실제 화면 캡처",
+          "status": "게시"
+        },
+        {
+          "text": "무료 AI 조합으로 블로그 글 한 편 끝내기",
+          "score": 71,
+          "why": "단계별 화면 캡처 4~6장",
+          "status": "초안"
+        }
+      ]
+    },
+    {
+      "id": "blog4",
+      "candidates": [
+        {
+          "text": "국민연금·기초연금 받기 전 건강보험 피부양자 기준",
+          "score": 80,
+          "why": "12-26 발행 글 후속",
+          "status": "게시"
+        },
+        {
+          "text": "은퇴 후 건강보험료 얼마나 오르나 (실제 고지서)",
+          "score": 73,
+          "why": "고지서 화면 + 계산",
+          "status": "초안"
+        }
+      ]
+    },
+    {
+      "id": "blog5",
+      "candidates": [
+        {
+          "text": "주정차 과태료 사전통지서, 기한 놓치면 얼마",
+          "score": 84,
+          "why": "실제 고지서 화면",
+          "status": "검수 대기"
+        },
+        {
+          "text": "12월 31일 지나면 차값 오른다 (하이브리드 100만원)",
+          "score": 76,
+          "why": "12-26 발행 글",
+          "status": "게시"
+        }
+      ]
+    },
+    {
+      "id": "naver",
+      "candidates": [
+        {
+          "text": "AI 활용 노트 EP01 (원고 있음)",
+          "score": 77,
+          "why": "실제 화면 + 단계 번호",
+          "status": "검수 대기"
+        }
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "key": "blog4-4",
+      "blog": "blog4",
+      "label": "4호점",
+      "name": "나미꼬의 은퇴 노트",
+      "title": "2027년 기초연금, 1월엔 오르고 4월엔 내려갈 수 있습니다 — 38만 원은 아직 국회 통과 전",
+      "url": "https://namikko-senior.tistory.com/2",
+      "at": "2026-12-30T12:01:31+09:00",
+      "kind": "published",
+      "badge": "공개완료",
+      "badge_cls": "ok",
+      "done": 5,
+      "total": 5,
+      "pct": 100,
+      "note": "",
+      "stages": [
+        {
+          "n": 1,
+          "id": "draft",
+          "name": "초안",
+          "owner": "인스팅트",
+          "check": "주제 점수 70점 이상 · 고유 증거 1개 이상",
+          "done": true
+        },
+        {
+          "n": 2,
+          "id": "qa1",
+          "name": "1차 검수·수정",
+          "owner": "몽실이",
+          "check": "AI 티 0 · 개인정보 0 · 첫 2~3줄 직격",
+          "done": true
+        },
+        {
+          "n": 3,
+          "id": "fix2",
+          "name": "2차 재검수",
+          "owner": "인스팅트",
+          "check": "지적 반영 · 캡처 4~6장 + 번호",
+          "done": true
+        },
+        {
+          "n": 4,
+          "id": "final",
+          "name": "최종 검수",
+          "owner": "어이피클",
+          "check": "게이트 전 항목 · 발행 문구 확인",
+          "done": true
+        },
+        {
+          "n": 5,
+          "id": "publish",
+          "name": "자동 공개 발행",
+          "owner": "어이피클",
+          "check": "14:00 배치 · 공개 URL 기록",
+          "done": true
+        }
+      ]
+    },
+    {
+      "key": "blog2-3",
+      "blog": "blog2",
+      "label": "2호점",
+      "name": "나미꼬의 AI 실전노트",
+      "title": "무료 AI 공지문 실측: 짧은 공지는 한 번이면 충분했다",
+      "url": "https://namikko-ai.tistory.com/1",
+      "at": "2026-12-30T11:39:25+09:00",
+      "kind": "published",
+      "badge": "공개완료",
+      "badge_cls": "ok",
+      "done": 5,
+      "total": 5,
+      "pct": 100,
+      "note": "",
+      "stages": [
+        {
+          "n": 1,
+          "id": "draft",
+          "name": "초안",
+          "owner": "인스팅트",
+          "check": "주제 점수 70점 이상 · 고유 증거 1개 이상",
+          "done": true
+        },
+        {
+          "n": 2,
+          "id": "qa1",
+          "name": "1차 검수·수정",
+          "owner": "몽실이",
+          "check": "AI 티 0 · 개인정보 0 · 첫 2~3줄 직격",
+          "done": true
+        },
+        {
+          "n": 3,
+          "id": "fix2",
+          "name": "2차 재검수",
+          "owner": "인스팅트",
+          "check": "지적 반영 · 캡처 4~6장 + 번호",
+          "done": true
+        },
+        {
+          "n": 4,
+          "id": "final",
+          "name": "최종 검수",
+          "owner": "어이피클",
+          "check": "게이트 전 항목 · 발행 문구 확인",
+          "done": true
+        },
+        {
+          "n": 5,
+          "id": "publish",
+          "name": "자동 공개 발행",
+          "owner": "어이피클",
+          "check": "14:00 배치 · 공개 URL 기록",
+          "done": true
+        }
+      ]
+    },
+    {
+      "key": "blog1-1",
+      "blog": "blog1",
+      "label": "1호점",
+      "name": "나미꼬의 실전 노트",
+      "title": "2026년 연말정산 부양가족 기본공제, 소득 100만원·총급여 500만원 기준",
+      "url": "https://namikko-note.tistory.com/16",
+      "at": "2026-12-30T11:03:39+09:00",
+      "kind": "published",
+      "badge": "공개완료",
+      "badge_cls": "ok",
+      "done": 5,
+      "total": 5,
+      "pct": 100,
+      "note": "",
+      "stages": [
+        {
+          "n": 1,
+          "id": "draft",
+          "name": "초안",
+          "owner": "인스팅트",
+          "check": "주제 점수 70점 이상 · 고유 증거 1개 이상",
+          "done": true
+        },
+        {
+          "n": 2,
+          "id": "qa1",
+          "name": "1차 검수·수정",
+          "owner": "몽실이",
+          "check": "AI 티 0 · 개인정보 0 · 첫 2~3줄 직격",
+          "done": true
+        },
+        {
+          "n": 3,
+          "id": "fix2",
+          "name": "2차 재검수",
+          "owner": "인스팅트",
+          "check": "지적 반영 · 캡처 4~6장 + 번호",
+          "done": true
+        },
+        {
+          "n": 4,
+          "id": "final",
+          "name": "최종 검수",
+          "owner": "어이피클",
+          "check": "게이트 전 항목 · 발행 문구 확인",
+          "done": true
+        },
+        {
+          "n": 5,
+          "id": "publish",
+          "name": "자동 공개 발행",
+          "owner": "어이피클",
+          "check": "14:00 배치 · 공개 URL 기록",
+          "done": true
+        }
+      ]
+    },
+    {
+      "key": "blog1-2",
+      "blog": "blog1",
+      "label": "1호점",
+      "name": "나미꼬의 실전 노트",
+      "title": "월세 70만원, 2026년 연말정산 세액공제는 얼마? 17%·15% 계산",
+      "url": "https://namikko-note.tistory.com/15",
+      "at": "2026-12-30T10:57:51+09:00",
+      "kind": "published",
+      "badge": "공개완료",
+      "badge_cls": "ok",
+      "done": 5,
+      "total": 5,
+      "pct": 100,
+      "note": "",
+      "stages": [
+        {
+          "n": 1,
+          "id": "draft",
+          "name": "초안",
+          "owner": "인스팅트",
+          "check": "주제 점수 70점 이상 · 고유 증거 1개 이상",
+          "done": true
+        },
+        {
+          "n": 2,
+          "id": "qa1",
+          "name": "1차 검수·수정",
+          "owner": "몽실이",
+          "check": "AI 티 0 · 개인정보 0 · 첫 2~3줄 직격",
+          "done": true
+        },
+        {
+          "n": 3,
+          "id": "fix2",
+          "name": "2차 재검수",
+          "owner": "인스팅트",
+          "check": "지적 반영 · 캡처 4~6장 + 번호",
+          "done": true
+        },
+        {
+          "n": 4,
+          "id": "final",
+          "name": "최종 검수",
+          "owner": "어이피클",
+          "check": "게이트 전 항목 · 발행 문구 확인",
+          "done": true
+        },
+        {
+          "n": 5,
+          "id": "publish",
+          "name": "자동 공개 발행",
+          "owner": "어이피클",
+          "check": "14:00 배치 · 공개 URL 기록",
+          "done": true
+        }
+      ]
+    },
+    {
+      "key": "blog5-6",
+      "blog": "blog5",
+      "label": "5호점",
+      "name": "나미꼬의 자동차 노트",
+      "title": "12월 31일 지나면 차값 오른다 — 하이브리드 100만·전기차 세제 혜택·보조금 기준 총정리",
+      "url": "https://namikko-car.tistory.com/1",
+      "at": "2026-12-26T14:34:34+09:00",
+      "kind": "published",
+      "badge": "공개완료",
+      "badge_cls": "ok",
+      "done": 5,
+      "total": 5,
+      "pct": 100,
+      "note": "",
+      "stages": [
+        {
+          "n": 1,
+          "id": "draft",
+          "name": "초안",
+          "owner": "인스팅트",
+          "check": "주제 점수 70점 이상 · 고유 증거 1개 이상",
+          "done": true
+        },
+        {
+          "n": 2,
+          "id": "qa1",
+          "name": "1차 검수·수정",
+          "owner": "몽실이",
+          "check": "AI 티 0 · 개인정보 0 · 첫 2~3줄 직격",
+          "done": true
+        },
+        {
+          "n": 3,
+          "id": "fix2",
+          "name": "2차 재검수",
+          "owner": "인스팅트",
+          "check": "지적 반영 · 캡처 4~6장 + 번호",
+          "done": true
+        },
+        {
+          "n": 4,
+          "id": "final",
+          "name": "최종 검수",
+          "owner": "어이피클",
+          "check": "게이트 전 항목 · 발행 문구 확인",
+          "done": true
+        },
+        {
+          "n": 5,
+          "id": "publish",
+          "name": "자동 공개 발행",
+          "owner": "어이피클",
+          "check": "14:00 배치 · 공개 URL 기록",
+          "done": true
+        }
+      ]
+    },
+    {
+      "key": "blog4-5",
+      "blog": "blog4",
+      "label": "4호점",
+      "name": "나미꼬의 은퇴 노트",
+      "title": "국민연금·기초연금 받기 전에 꼭 확인할 건강보험 피부양자 기준 — 2027년에도 소득 2,000만·재산 5.4억 그대로",
+      "url": "https://namikko-senior.tistory.com/1",
+      "at": "2026-12-26T14:28:57+09:00",
+      "kind": "published",
+      "badge": "공개완료",
+      "badge_cls": "ok",
+      "done": 5,
+      "total": 5,
+      "pct": 100,
+      "note": "",
+      "stages": [
+        {
+          "n": 1,
+          "id": "draft",
+          "name": "초안",
+          "owner": "인스팅트",
+          "check": "주제 점수 70점 이상 · 고유 증거 1개 이상",
+          "done": true
+        },
+        {
+          "n": 2,
+          "id": "qa1",
+          "name": "1차 검수·수정",
+          "owner": "몽실이",
+          "check": "AI 티 0 · 개인정보 0 · 첫 2~3줄 직격",
+          "done": true
+        },
+        {
+          "n": 3,
+          "id": "fix2",
+          "name": "2차 재검수",
+          "owner": "인스팅트",
+          "check": "지적 반영 · 캡처 4~6장 + 번호",
+          "done": true
+        },
+        {
+          "n": 4,
+          "id": "final",
+          "name": "최종 검수",
+          "owner": "어이피클",
+          "check": "게이트 전 항목 · 발행 문구 확인",
+          "done": true
+        },
+        {
+          "n": 5,
+          "id": "publish",
+          "name": "자동 공개 발행",
+          "owner": "어이피클",
+          "check": "14:00 배치 · 공개 URL 기록",
+          "done": true
+        }
+      ]
+    }
+  ],
+  "posts_note": "발행된 글은 RSS에서 자동으로 채운다. 제작 중인 글은 drafts 에 적으면 진행한 단계까지만 체크된다.",
+  "kaizen": {
+    "note": "주간 품질 진화 — 일요일 21:00 루틴이 채운다. 규칙 승격·편성 변경은 제안까지만, 실제 변경은 사람이 확정한다.",
+    "week_of": "2026-12-30",
+    "routine": "일요일 21:00 주간 회고",
+    "measured_at": "",
+    "metrics": [
+      {
+        "name": "평균 시각자료 수(사진·도표)",
+        "now": "",
+        "unit": "장",
+        "state": "측정 전"
+      },
+      {
+        "name": "AI식 개조식 비율",
+        "now": "",
+        "unit": "%",
+        "state": "측정 전"
+      },
+      {
+        "name": "상위 벤치마크 대비 보완점",
+        "now": "",
+        "unit": "",
+        "state": "측정 전"
+      }
+    ],
+    "topic_ratio": null,
+    "promotions": [],
+    "hypothesis": {
+      "text": "표나 도표를 1개 이상 넣은 글은 읽는 시간이 길다",
+      "test": "다음 주 글 2편에만 표·도표를 넣고 나머지와 비교",
+      "result": "",
+      "state": "시험 전"
+    },
+    "lines": [
+      "이번 주 지표는 아직 재지 않았습니다. 일요일 21:00 회고가 처음 돌면 지난주와 이번 주 숫자가 채워집니다.",
+      "규칙 승격 제안은 아직 없습니다. 제안이 생겨도 자동 적용하지 않고, 사람이 확정할 때만 규칙이 바뀝니다.",
+      "주제별 확대·축소 제안은 블로그 조회수를 받아야 계산됩니다. 지금은 티스토리 RSS에 조회수가 없어 비워 뒀습니다."
+    ]
+  }
+};
+</script>
+<script>
+/* 블로그 파이프라인 화면. 계산은 tools/build_data.py 가 끝내고, 여기서는 그리기만 한다. */
+(function () {
+  "use strict";
+  var D = window.APP_DATA || {};
+  var R = D.rules || {};
+  var BOARD = D.board || [];
+  var SUMMARY = D.summary || {};
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function hhmm(iso) {
+    if (!iso) return "-";
+    var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    return m ? (m[2] + "-" + m[3] + " " + m[4] + ":" + m[5]) : String(iso);
+  }
+  function blogLabel(id) {
+    var b = (D.blogs || []).filter(function (x) { return x.id === id; })[0];
+    return b ? b.label + " " + b.name : id;
+  }
+
+  /* ---------- 머리말 ---------- */
+  (function head() {
+    var sub = document.getElementById("subline");
+    if (sub) {
+      sub.textContent = "블로그 " + (D.blogs || []).length + "곳 · 규칙 v" + (D.meta && D.meta.version || "-") +
+        " · RSS 확인 " + hhmm(D.meta && D.meta.rss_fetched_at);
+    }
+    var bar = document.getElementById("statusBar");
+    if (!bar) return;
+    var phone = R.phone_alert || {};
+    var pills = [
+      { dot: "warn", label: "카카오 로그인", value: (R.auth_recovery_route && R.auth_recovery_route.badge_unknown) || "인증 확인 전" },
+      { dot: "ok", label: "전화 알림 창", value: (phone.start || "14:00") + "~" + (phone.end || "23:30") },
+      { dot: "ok", label: "오늘 발행", value: (SUMMARY.today_count || 0) + "/" + (SUMMARY.active_count || 0) + "곳" },
+      { dot: (SUMMARY.red_count ? "red" : "ok"), label: "공백 경보", value: (SUMMARY.red_count || 0) + "곳" }
+    ];
+    pills.forEach(function (p) {
+      var s = el("span", "pill");
+      s.appendChild(el("span", "dot " + p.dot));
+      s.appendChild(document.createTextNode(p.label + " "));
+      s.appendChild(el("b", null, p.value));
+      bar.appendChild(s);
+    });
+  })();
+
+  /* ---------- KPI ---------- */
+  (function kpi() {
+    var box = document.getElementById("kpiRow");
+    if (!box) return;
+    var merged = BOARD.filter(function (b) { return b.status === "merged"; }).length;
+    var manual = BOARD.filter(function (b) { return b.status === "manual"; }).length;
+    [
+      { v: (SUMMARY.today_count || 0) + "/" + (SUMMARY.active_count || 0), l: "오늘 발행", c: "k-ok" },
+      { v: SUMMARY.red_count || 0, l: "공백 경보 (2일 이상)", c: "k-red" },
+      { v: manual, l: "자동 확인 불가", c: "k-warn" },
+      { v: merged, l: "통합된 호점", c: "k-gray" }
+    ].forEach(function (it) {
+      var d = el("div", "kpi " + it.c);
+      d.appendChild(el("span", "knum", String(it.v)));
+      d.appendChild(el("span", "klabel", it.l));
+      box.appendChild(d);
+    });
+  })();
+
+  /* ---------- 블로그별 발행 상태 ---------- */
+  (function board() {
+    var box = document.getElementById("blogList");
+    if (!box) return;
+    var lead = document.getElementById("boardLead");
+    if (lead) {
+      var red = R.gap_alert || {};
+      lead.textContent = "마지막 발행에서 오늘(" + (D.meta && D.meta.today || "") + ")까지 며칠 비었는지 봅니다. " +
+        (red.red_days || 2) + "일 이상이면 빨간 경보입니다. 값은 각 블로그 RSS를 읽은 것입니다.";
+    }
+    BOARD.forEach(function (b) {
+      var row = el("div", "brow" + (b.gap_state === "red" ? " red" : "") + (b.status === "merged" ? " merged" : ""));
+      var dotCls = b.status === "merged" ? "" : (b.gap_state === "ok" ? "ok" : (b.gap_state === "red" ? "red" : (b.gap_state === "warn" ? "warn" : "")));
+      row.appendChild(el("span", "dot " + dotCls));
+      var main = el("div", "bmain");
+      main.appendChild(el("div", "bname", b.label + " " + b.name));
+      var meta;
+      if (b.status === "merged") {
+        meta = "1호점으로 통합 — 발행 대상에서 뺌";
+      } else if (b.status === "manual") {
+        meta = b.note || "자동 확인 불가";
+      } else if (b.last_at) {
+        meta = "마지막 " + hhmm(b.last_at) + " · " + b.last_title;
+      } else {
+        meta = "RSS에 글이 없습니다";
+      }
+      main.appendChild(el("div", "bmeta", meta));
+      row.appendChild(main);
+      var badge, cls;
+      if (b.status === "merged") { badge = "통합"; cls = ""; }
+      else if (b.status === "manual") { badge = "확인 불가"; cls = "warn"; }
+      else if (b.gap_state === "ok") { badge = "오늘 발행"; cls = "ok"; }
+      else if (b.gap_state === "warn") { badge = (b.gap_days || 0) + "일 공백"; cls = "warn"; }
+      else if (b.gap_state === "red") { badge = (b.gap_days || 0) + "일 공백"; cls = "red"; }
+      else { badge = "기록 없음"; cls = "warn"; }
+      row.appendChild(el("span", "badge " + cls, badge));
+      box.appendChild(row);
+    });
+  })();
+
+  /* ---------- 글별 5단계 아코디언 ---------- */
+  (function postCards() {
+    var box = document.getElementById("postList");
+    if (!box) return;
+    var posts = D.posts || [];
+    var pol = R.publish_policy || {};
+    var lead = document.getElementById("postLead");
+    if (lead) {
+      lead.textContent = "글 한 장을 누르면 5단계가 펼쳐집니다. " +
+        (pol.tistory_auto_publish ? "티스토리는 사전 승인 없이 1~4단계 검수를 통과하면 공개합니다(12/29 확정). " : "") +
+        "이 화면은 보기만 하고 발행을 실행하지 않습니다.";
+    }
+    if (!posts.length) {
+      box.appendChild(el("p", "note", "표시할 글이 없습니다. RSS를 확인해 주세요."));
+      return;
+    }
+    var fb = R.feedback || {};
+
+    posts.forEach(function (p, i) {
+      var card = el("div", "pcard" + (p.kind === "draft" ? " draft" : ""));
+      var head = el("button", "phead");
+      head.type = "button";
+      head.setAttribute("aria-expanded", "false");
+      var ttl = el("span", "ptitle");
+      ttl.appendChild(el("span", "pblog", p.label));
+      ttl.appendChild(document.createTextNode(p.title || "(제목 없음)"));
+      head.appendChild(ttl);
+      head.appendChild(el("span", "badge " + (p.badge_cls || ""), p.badge || ""));
+      card.appendChild(head);
+
+      var bar = el("div", "pbar");
+      var fill = el("i");
+      fill.style.width = (p.pct || 0) + "%";
+      bar.appendChild(fill);
+      card.appendChild(bar);
+      card.appendChild(el("div", "pcount", (p.done || 0) + "/" + (p.total || 5) + " 단계" +
+        (p.at ? " · " + hhmm(p.at) : "")));
+
+      var body = el("div", "pbody");
+      var ol = el("ol", "psteps");
+      (p.stages || []).forEach(function (s) {
+        var li = el("li", s.done ? "on" : "");
+        li.appendChild(el("span", "pnum", String(s.n)));
+        var m = el("div", "pmain");
+        m.appendChild(el("div", "pname", s.name + " · " + (s.owner || "-")));
+        m.appendChild(el("div", "pcheck", s.check || ""));
+        li.appendChild(m);
+        li.appendChild(el("span", "pmark", s.done ? "완료" : "대기"));
+        ol.appendChild(li);
+      });
+      body.appendChild(ol);
+
+      var acts = el("div", "pacts");
+      if (p.url) {
+        var view = el("a", "btn", "글 바로 보기");
+        view.href = p.url; view.target = "_blank"; view.rel = "noopener";
+        acts.appendChild(view);
+      } else {
+        acts.appendChild(el("span", "btn off", "글 바로 보기 (공개 전)"));
+      }
+      var subj = (fb.subject_prefix || "") + (p.title || "");
+      var bd = "글: " + (p.title || "") + "\n주소: " + (p.url || "(공개 전)") + "\n" + (fb.body_hint || "");
+      var fbA = el("a", "btn ghost", fb.label || "개선 피드백");
+      fbA.href = "mailto:" + (fb.to || "") + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(bd);
+      acts.appendChild(fbA);
+      body.appendChild(acts);
+      if (!fb.to && fb.empty_to_note) body.appendChild(el("p", "note", fb.empty_to_note));
+      if (fb.worker) body.appendChild(el("p", "note", "자동 접수(Worker)는 " + fb.worker + "."));
+      if (p.note) body.appendChild(el("p", "note", p.note));
+      card.appendChild(body);
+
+      head.addEventListener("click", function () {
+        var open = card.classList.toggle("open");
+        head.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      if (i === 0) { card.classList.add("open"); head.setAttribute("aria-expanded", "true"); }
+      box.appendChild(card);
+    });
+  })();
+
+  /* ---------- 주간 품질 진화 ---------- */
+  (function kaizen() {
+    var box = document.getElementById("kaizenCard");
+    if (!box) return;
+    var K = D.kaizen || {};
+    var lead = document.getElementById("kaizenLead");
+    if (lead) lead.textContent = (K.routine || "일요일 21:00 회고") +
+      "가 채우는 카드입니다. 규칙 승격과 편성 변경은 제안까지만 하고 자동 적용하지 않습니다.";
+    (K.lines || []).forEach(function (t) { box.appendChild(el("p", "kline", t)); });
+    (K.metrics || []).forEach(function (m) {
+      var row = el("div", "krow");
+      row.appendChild(el("span", "kname", m.name));
+      row.appendChild(el("span", "kval" + (m.now ? "" : " muted"), m.now ? (m.now + (m.unit || "")) : (m.state || "측정 전")));
+      box.appendChild(row);
+    });
+    box.appendChild(el("h3", null, "규칙 승격 제안"));
+    var pr = K.promotions || [];
+    if (!pr.length) box.appendChild(el("p", "kline muted", "이번 주 승격 제안은 없습니다."));
+    pr.forEach(function (p) { box.appendChild(el("p", "kline", p.rule + " — " + (p.why || "") + " (제안 · 자동 적용 안 함)")); });
+    var hy = K.hypothesis;
+    if (hy) {
+      box.appendChild(el("h3", null, "다음 주 시험할 가설"));
+      box.appendChild(el("p", "kline", hy.text + " · " + (hy.test || "")));
+      box.appendChild(el("p", "kline muted", "결과: " + (hy.result || hy.state || "시험 전") + " — 실패하면 폐기합니다."));
+    }
+  })();
+
+  /* ---------- 5단계 ---------- */
+  (function stages() {
+    var box = document.getElementById("stageList");
+    if (!box) return;
+    var roles = D.roles || {};
+    (D.stages || []).forEach(function (s) {
+      var li = el("li");
+      li.appendChild(el("span", "snum", String(s.n)));
+      var m = el("div");
+      m.appendChild(el("div", "sname", s.name + " · " + ((roles[s.role] && roles[s.role].owner) || "-")));
+      m.appendChild(el("div", "smeta", s.check || ""));
+      li.appendChild(m);
+      box.appendChild(li);
+    });
+  })();
+
+  /* ---------- 로그인 막힘 복구 ---------- */
+  (function auth() {
+    var box = document.getElementById("authBox");
+    if (!box) return;
+    var a = R.auth_recovery_route || {};
+    var t = el("p", "t");
+    t.appendChild(el("span", "dot warn"));
+    t.appendChild(document.createTextNode(" " + (a.badge_expired || "인증 만료 — 운영자 확인 필요")));
+    box.appendChild(t);
+    box.appendChild(el("p", null, a.fixed_notice || ""));
+    var msg = el("p", null, a.message || "");
+    msg.style.marginTop = "6px";
+    box.appendChild(msg);
+    var ul = el("ul");
+    (a.steps || []).forEach(function (s, i) {
+      ul.appendChild(el("li", null, (i + 1) + ") " + s));
+    });
+    box.appendChild(ul);
+    var note = el("p", "note", (a.first_time_note || "") + " 다시 보는 시각: " + ((a.retry_times || []).join(" → ")) +
+      ". " + (a.no_retry_note || ""));
+    box.appendChild(note);
+    var stop = el("p", "note", "멈추는 신호: " + ((a.stop_on || []).join(" · ")));
+    box.appendChild(stop);
+  })();
+
+  /* ---------- 검색 등록 ---------- */
+  (function search() {
+    var tb = document.querySelector("#searchTable tbody");
+    if (!tb) return;
+    function mark(code) {
+      if (code === 200) return "O (" + code + ")";
+      if (!code) return "-";
+      return "X (" + code + ")";
+    }
+    (D.search || []).forEach(function (s) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, s.label + " " + s.name));
+      tr.appendChild(el("td", null, s.advisor));
+      tr.appendChild(el("td", null, s.console));
+      tr.appendChild(el("td", null, s.manual ? "-" : mark(s.sitemap)));
+      tr.appendChild(el("td", null, s.manual ? "-" : mark(s.rss)));
+      tb.appendChild(tr);
+    });
+    var note = document.getElementById("searchNote");
+    if (note) {
+      note.textContent = "서치어드바이저: " + ((R.search_registration && R.search_registration.naver_searchadvisor) || "") +
+        " · 서치콘솔: " + ((R.search_registration && R.search_registration.google_search_console) || "") + ". " +
+        ((R.search_registration && R.search_registration.note) || "");
+    }
+  })();
+
+  /* ---------- 주제 창고 ---------- */
+  (function topics() {
+    var box = document.getElementById("topicGrid");
+    if (!box) return;
+    var ts = R.topic_score || {};
+    var lead = document.getElementById("topicLead");
+    if (lead) {
+      lead.textContent = "채널별 후보와 점수입니다. " + (ts.pass || 70) + "점 미만은 폐기하고 " +
+        (ts.rescan || "08:00") + "에 다시 조사합니다. 점수는 예시값입니다.";
+    }
+    (D.topics || []).forEach(function (c) {
+      var card = el("div", "topic");
+      card.appendChild(el("h3", null, blogLabel(c.id)));
+      (c.candidates || []).forEach(function (x) {
+        var row = el("div", "trow");
+        var m = el("div", "ttext");
+        m.appendChild(el("div", null, x.text));
+        m.appendChild(el("div", "twhy", (x.score || "-") + "점 · " + (x.why || "")));
+        row.appendChild(m);
+        var cls = x.status === "게시" ? "done" : (x.status === "검수 대기" ? "wait" : "");
+        row.appendChild(el("span", "tstat " + cls, x.status || "초안"));
+        card.appendChild(row);
+      });
+      box.appendChild(card);
+    });
+  })();
+
+  /* ---------- 규칙·게이트 ---------- */
+  (function rules() {
+    var box = document.getElementById("gateList");
+    if (box) {
+      (R.gates || []).forEach(function (g) {
+        var row = el("div", "grow");
+        row.appendChild(el("span", "gname", g.name));
+        row.appendChild(el("span", "grule", g.rule));
+        row.appendChild(el("span", "who " + (g.who === "code" ? "code" : "eye"), g.who === "code" ? "코드" : "눈"));
+        box.appendChild(row);
+      });
+    }
+    var kv = document.getElementById("publishKv");
+    if (kv) {
+      var p = R.publish || {};
+      var ph = R.phone_alert || {};
+      var gp = R.gap_alert || {};
+      var rows = [
+        ["발행 시각", (p.slot_time || "14:00") + " 하루 " + (p.daily_per_blog || 1) + "편"],
+        ["발행 대상", (p.blogs_in_cycle || []).map(blogLabel).join(" · ")],
+        ["네이버", "정보:링크 " + (p.naver_ratio_info_link || "7:3") + " · " + (p.naver_mode || "임시저장")],
+        ["전화 알림", (ph.start || "14:00") + "~" + (ph.end || "23:30") + (ph.morning_forbidden ? " · 오전 금지(채팅만)" : "")],
+        ["공백 경보", (gp.warn_days || 1) + "일 주의 · " + (gp.red_days || 2) + "일 이상 빨강"],
+        ["지속 개선", (R.kaizen && R.kaizen.research_range ? R.kaizen.research_range + " 조사 → " : "") + ((R.kaizen && R.kaizen.steps || []).join(" → "))],
+        ["개인정보", "스캔 " + ((R.privacy_gate && R.privacy_gate.command) || "") + " 결과 0건일 때만 공개"]
+      ];
+      rows.forEach(function (r) {
+        kv.appendChild(el("b", null, r[0]));
+        kv.appendChild(el("span", null, r[1]));
+      });
+    }
+    var st = document.querySelector("#scoreTable tbody");
+    if (st) {
+      (R.topic_score && R.topic_score.items || []).forEach(function (it) {
+        var tr = el("tr");
+        tr.appendChild(el("td", null, it.name));
+        tr.appendChild(el("td", null, it.points + "점"));
+        st.appendChild(tr);
+      });
+      var sn = document.getElementById("scoreNote");
+      if (sn) sn.textContent = "합계 100점 · " + (R.topic_score.pass || 70) + "점 이상 통과 · " + (R.topic_score.rescan || "08:00") + " 재조사";
+    }
+    var lt = document.querySelector("#logTable tbody");
+    if (lt) {
+      var posts = [];
+      BOARD.forEach(function (b) {
+        if (!b.last_at) return;
+        posts.push({ at: b.last_at, label: b.label, title: b.last_title, link: b.last_link });
+      });
+      posts.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+      posts.slice(0, 8).forEach(function (p) {
+        var tr = el("tr");
+        tr.appendChild(el("td", null, hhmm(p.at)));
+        tr.appendChild(el("td", null, p.label));
+        var td = el("td");
+        if (p.link) {
+          var a = el("a", null, p.title);
+          a.href = p.link; a.target = "_blank"; a.rel = "noopener";
+          td.appendChild(a);
+        } else {
+          td.textContent = p.title;
+        }
+        tr.appendChild(td);
+        lt.appendChild(tr);
+      });
+      var ln = document.getElementById("logNote");
+      if (ln) ln.textContent = "RSS에 실린 실제 글 주소입니다. 마지막 확인 " + hhmm(D.meta && D.meta.rss_fetched_at) + ".";
+    }
+  })();
+
+  /* ---------- 탭 ---------- */
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
+      t.setAttribute("aria-selected", "true");
+      document.querySelectorAll("section").forEach(function (s) { s.classList.remove("on"); });
+      var sec = document.getElementById(t.dataset.tab);
+      if (sec) sec.classList.add("on");
+      window.scrollTo({ top: 0 });
+    });
+  });
+})();
+</script>
+</body>
+</html>
