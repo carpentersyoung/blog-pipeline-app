@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "blog2_ai_4way_bottleneck_20261231",
+      "blog": "blog2 (2호점)",
+      "status": "우선 후보 (96점)",
+      "title": "AI 에이전트 4종 실전 운영기: 한도·승인 대기·인코딩 병목을 실제로 푼 3가지 방법",
+      "proof_points": [
+        "승인 대기 93분 정지 → 내부 UI/버그 수정 무승인 규칙",
+        "PAUSE 미해제 + 옛 기억 혼선 → JSON 정본(SSOT) 우선 읽기",
+        "PC CLI 2분 자동 릴레이 한글 깨짐·큰따옴표 에러 해결"
+      ],
+      "privacy_note": "실명·학교·내부 AI 호칭 0글자",
+      "added_at": "2026-12-31T17:18:30+09:00"
+    }
+  ]
+}
