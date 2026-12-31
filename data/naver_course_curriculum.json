@@ -1,0 +1,38 @@
+{
+  "series": "네이버 AI 활용 노트 — 왕초보 강좌식 연재 (1강당 1개념)",
+  "updated_at": "2027-01-01T05:29:00+09:00",
+  "privacy_rule": "공개 글에는 개인정보·학교명·내부 호칭(어이피클/몽실이/인스팅트/한서대) 0글자! 일반명(AI 비서, 무료 AI A/B, PC CLI AI)으로 작성",
+  "agy_glossary": "AGY = Antigravity CLI (AI 본체는 Gemini, AGY는 PC 검은 창에서 Gemini를 자동 실행하게 해 주는 리모컨 도구)",
+  "lessons": [
+    {
+      "step": "1강",
+      "title": "질문만 하는 AI vs 일 시키는 AI 비서 — 시작할 때 딱 이것만",
+      "internal_ref": "AI 비서 세팅 입문"
+    },
+    {
+      "step": "2강",
+      "title": "AI 비서 + 무료 AI #1 협업하기 (글 초안·검수 2인조 만들기)",
+      "internal_ref": "메타 뮤즈 협업"
+    },
+    {
+      "step": "3강",
+      "title": "AI 비서 + 무료 AI #2 협업하기 (제작·반복 작업 공장 나누기)",
+      "internal_ref": "에이전트 협업"
+    },
+    {
+      "step": "4강",
+      "title": "AI 비서 + PC CLI AI(Gemini/AGY) 협업하기 (2분 자동 릴레이)",
+      "internal_ref": "PC CLI 자동 릴레이"
+    },
+    {
+      "step": "5강",
+      "title": "AI 여러 명을 한 팀으로 묶는 공용 우편함 + 관리 앱 만들기",
+      "internal_ref": "Drive team_inbox + GitHub Pages"
+    },
+    {
+      "step": "6강",
+      "title": "무료 웹 앱 버튼이 안 넘어갈 때, 0원 구글 미니 서버(Apps Script) 붙이기",
+      "internal_ref": "GAS 1탭 백엔드"
+    }
+  ]
+}
