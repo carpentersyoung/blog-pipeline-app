@@ -10,7 +10,8 @@
       "problem": "정적 웹은 서버가 없어 버튼 클릭이 폰 localStorage에만 남고 외부로 전달되지 않음",
       "solution": "Google Apps Script(0원) 웹 앱 POST로 구글 시트/메일 직통 수신 → 1탭 승인·반려 완성",
       "status": "우선 후보",
-      "added_at": "2027-01-01T04:24+09:00"
+      "added_at": "2027-01-01T04:24+09:00",
+      "story_order": "도입 배경 필수: '무료 AI 여러 개와 GitHub Pages로 나만의 자동화 관리 웹 앱을 만들었는데, 폰에서 누른 버튼이 안 넘어갔다'는 상황 설명부터 열고 해결법(Google Apps Script 0원 서버)으로 전개(실명·내부 호칭·학교 0글자)"
     },
     {
       "blog": "티스토리 2호점 (AI 실전 노트)",
