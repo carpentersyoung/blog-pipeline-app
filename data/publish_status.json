@@ -1,0 +1,19 @@
+{
+  "updated_at": "2026-12-31T15:33:00+09:00",
+  "today_published": 0,
+  "shop_urls": {
+    "1호점": "https://namikko-note.tistory.com",
+    "2호점": "https://namikko-ai.tistory.com",
+    "4호점": "https://namikko-senior.tistory.com",
+    "5호점": "https://namikko-car.tistory.com",
+    "3호점_통합완료": "https://namikko-save.tistory.com (1호점 통합 · 신규 발행 제외)"
+  },
+  "latest_rss": {
+    "1호점": "Wed, 30 Dec 2026 11:03:39 +0900",
+    "2호점": "2026-12-30 11:39 +0900",
+    "4호점": "2026-12-30 12:01 +0900",
+    "5호점": "2026-12-30 12:08 +0900"
+  },
+  "root_cause_2026_12_31": "approved/ 폴더 내 2026-12-31 신규 발행 폴더 0건 (검수 통과 초안 미도착)",
+  "fix_rule": "매일 04:00~09:00 자동 초안 생성(Gemini 2분 릴레이) → 4단계 검수 → 14:00 무질문 자동 발행 경보 연동"
+}
