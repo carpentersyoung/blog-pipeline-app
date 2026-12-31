@@ -4,6 +4,15 @@
   "total": 23,
   "items": [
     {
+      "id": "ai_gas_backend_blog",
+      "channel": "티스토리 2호점 (AI 실전 노트)",
+      "title": "GitHub Pages 정적 웹에서 승인·반려 버튼이 안 보내질 때: 무료 Google Apps Script로 3분 만에 서버 붙이기",
+      "problem": "정적 웹은 서버가 없어 버튼 클릭이 폰 localStorage에만 남고 외부로 전달되지 않음",
+      "solution": "Google Apps Script(0원) 웹 앱 POST로 구글 시트/메일 직통 수신 → 1탭 승인·반려 완성",
+      "status": "우선 후보",
+      "added_at": "2027-01-01T04:24+09:00"
+    },
+    {
       "blog": "티스토리 2호점 (AI 실전 노트)",
       "code": "2-00",
       "status": "발행 준비",
