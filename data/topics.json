@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-31T17:44:00+09:00",
-  "total": 23,
+  "updated_at": "2027-01-01T23:10:00+09:00",
+  "total": 29,
   "items": [
     {
       "id": "ai_gas_backend_blog",
@@ -202,5 +202,19 @@
       "added_at": "2027-01-01T15:52:00+09:00",
       "privacy_checked": true
     }
-  ]
+  ],
+  "fast_follower_policy": {
+    "applies_to": "Tistory topic candidates only",
+    "required_before_draft": [
+      "benchmark_url",
+      "search_demand_evidence",
+      "verified_plus_one_proof"
+    ],
+    "plus_one_proof_types": [
+      "calculation",
+      "direct_capture",
+      "deadline"
+    ],
+    "policy_note": "The scout records research evidence only. It does not write posts or publish them. A candidate without independently verified +1 proof stays blocked."
+  }
 }
