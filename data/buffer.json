@@ -1,0 +1,12 @@
+{
+  "updated_at": "2027-01-01T23:02:00+09:00",
+  "daily_target": 4,
+  "draft_bank_count": 0,
+  "approved_buffer_count": 0,
+  "days_of_runway": 0,
+  "topics_total": 29,
+  "fast_follower_verified_count": 0,
+  "fast_follower_total": 24,
+  "scout_workflow": "daily_blog_scout.yml 대기 (지시 38d8101)",
+  "note": "03:30 자동 서베이 -> 04:00~09:00 초안/캡처/검수 -> approved 버퍼에서 매일 14:00 4편 인출"
+}
