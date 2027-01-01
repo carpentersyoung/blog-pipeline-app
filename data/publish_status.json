@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T15:33:00+09:00",
+  "updated_at": "2027-01-01T18:16:00+09:00",
   "today_published": 0,
   "shop_urls": {
     "1호점": "https://namikko-note.tistory.com",
@@ -15,5 +15,14 @@
     "5호점": "2026-12-30 12:08 +0900"
   },
   "root_cause_2026_12_31": "approved/ 폴더 내 2026-12-31 신규 발행 폴더 0건 (검수 통과 초안 미도착)",
-  "fix_rule": "매일 04:00~09:00 자동 초안 생성(Gemini 2분 릴레이) → 4단계 검수 → 14:00 무질문 자동 발행 경보 연동"
+  "fix_rule": "매일 04:00~09:00 자동 초안 생성(Gemini 2분 릴레이) → 4단계 검수 → 14:00 무질문 자동 발행 경보 연동",
+  "approved_ready_count": 1,
+  "approved_ready_items": [
+    {
+      "shop": "2호점 (namikko-ai)",
+      "title": "서버 없이 승인 버튼 기록하기: Apps Script 웹 앱 POST와 함정 3가지",
+      "status": "발행 가능 (4차 검수 완료 · 캡처 5장 확보)",
+      "handed_over_at": "2027-01-01T17:36:00+09:00"
+    }
+  ]
 }
