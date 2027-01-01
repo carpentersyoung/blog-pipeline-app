@@ -146,6 +146,19 @@ td a{color:#fcd34d;text-decoration:none}
 .kname{flex:1 1 auto;min-width:0;font-weight:700}
 .kval{flex:0 0 auto;text-align:right;color:#dbe6f4}
 
+
+@keyframes kakaoEdgePulse {
+  0%, 100% { box-shadow: inset 0 0 28px 6px rgba(239,68,68,0.0); }
+  50% { box-shadow: inset 0 0 42px 12px rgba(239,68,68,0.68); }
+}
+body.kakao-alert-active::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  animation: kakaoEdgePulse 2.2s ease-in-out infinite;
+}
 </style>
 
   <link rel="manifest" href="manifest.json?v=1">
@@ -157,6 +170,7 @@ td a{color:#fcd34d;text-decoration:none}
 <div class="wrap">
   <header>
     <h1>블로그 파이프라인</h1>
+  <div id="kakaoAuthAlert" hidden style="margin:6px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:12.5px;font-weight:700;"></div>
     <p class="sub" id="subline">설정을 불러오는 중입니다.</p>
     <div class="statusbar" id="statusBar"></div>
   </header>
@@ -1608,5 +1622,21 @@ window.APP_DATA = {
 </script>
 
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=1').catch(()=>{});</script>
+<script>
+(function(){
+  fetch('./data/kakao_auth_alert.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+    var cnt=Number((d&&d.pending_count)||0), el=document.getElementById('kakaoAuthAlert');
+    if(cnt>0){
+      document.body.classList.add('kakao-alert-active');
+      document.title='('+cnt+') 블로그 파이프라인';
+      if(el){el.textContent='⚠️ '+(d.message||('카카오 로그인 보안 인증 필요 ('+cnt+'건)'));el.hidden=false;}
+      if(navigator.setAppBadge) navigator.setAppBadge(cnt).catch(()=>{});
+    }else{
+      document.body.classList.remove('kakao-alert-active');
+      if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
+    }
+  }).catch(()=>{});
+})();
+</script>
 </body>
 </html>
