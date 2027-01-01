@@ -1,12 +1,41 @@
 {
-  "updated_at": "2027-01-01T23:02:00+09:00",
+  "updated_at": "2027-01-01T23:10:00+09:00",
   "daily_target": 4,
   "draft_bank_count": 0,
   "approved_buffer_count": 0,
   "days_of_runway": 0,
   "topics_total": 29,
   "fast_follower_verified_count": 0,
-  "fast_follower_total": 24,
-  "scout_workflow": "daily_blog_scout.yml 대기 (지시 38d8101)",
-  "note": "03:30 자동 서베이 -> 04:00~09:00 초안/캡처/검수 -> approved 버퍼에서 매일 14:00 4편 인출"
+  "fast_follower_total": 14,
+  "scout_workflow": "daily_blog_scout.yml · 03:30 KST · research only (no post publishing)",
+  "note": "03:30 자동 서베이 -> 04:00~09:00 초안/캡처/검수 -> approved 버퍼에서 매일 14:00 4편 인출",
+  "tistory_topic_candidates": 14,
+  "last_scout_at": null,
+  "last_scout_status": "not_run",
+  "stock_counts_as_of": "2027-01-01T23:00:00+09:00",
+  "batch_pipeline": {
+    "draft_bank_target": "10-20 drafts",
+    "bulk_review": "Mongsil batch review required before approved",
+    "approved_buffer_target_days": "7-14",
+    "daily_withdrawal_count": 4,
+    "timeslots_kst": {
+      "03:30": "Tistory survey",
+      "04:00-09:00": "Tistory drafting, captures, and review",
+      "09:00-14:00": "four active YouTube Shorts plus sourcing measurement",
+      "14:00": "four Tistory and four Shorts publication window; execution remains outside this scout"
+    }
+  },
+  "fast_follower_gate": {
+    "requires": [
+      "top-ranked benchmark URL",
+      "search-demand or recency evidence",
+      "verified +1 proof"
+    ],
+    "plus_one_proof_types": [
+      "real calculation",
+      "direct capture",
+      "deadline"
+    ],
+    "datalab_warning": "NAVER DataLab returns relative indices, not absolute query counts. Do not compare separate topic indices directly."
+  }
 }
