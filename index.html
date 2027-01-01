@@ -1708,7 +1708,7 @@ window.APP_DATA = {
     }
   }).catch(()=>{});
   fetch('./data/topics.json'+ts).then(r=>r.json()).then(d=>{
-    var arr=Array.isArray(d)?d:(d.topics||[]);
+    var arr=Array.isArray(d)?d:([].concat(d.items||[],d.topics||[]));
     document.getElementById('libTopicsCnt').textContent=arr.length;
     document.getElementById('libTopicsList').innerHTML=arr.map(function(x){
       var label=(typeof x==='string')?x:(x.title||x.name||'');
@@ -1717,7 +1717,7 @@ window.APP_DATA = {
     }).join('');
   }).catch(()=>{});
   fetch('./data/naver_course_curriculum.json'+ts).then(r=>r.json()).then(d=>{
-    var arr=Array.isArray(d)?d:(d.lessons||d.curriculum||d.modules||[]);
+    var arr=Array.isArray(d)?d:([].concat(d.lessons||[],(d.case_episodes||[]).map(function(e){return {title:'[사건] '+(e.title||e.name||'')};})));
     document.getElementById('libCourseCnt').textContent=arr.length;
     document.getElementById('libCourseList').innerHTML=arr.map(function(x){
       var t=(typeof x==='string')?x:(x.title||x.name||x.lesson||'');

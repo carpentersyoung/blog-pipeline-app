@@ -1,4 +1,4 @@
-const CACHE = 'blog-pipeline-pwa-v2';
+const CACHE = 'blog-pipeline-pwa-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(
