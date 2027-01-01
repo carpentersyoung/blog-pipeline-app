@@ -1632,6 +1632,14 @@ window.APP_DATA = {
       if(el){el.textContent='⚠️ '+(d.message||('카카오 로그인·보안 인증 미완료로 블로그 발행이 멈췄습니다! → 학교 PC(크롬 원격 데스크톱)에서 카카오톡 승인·로그인 1회 해 주세요 ('+cnt+'건)'));el.hidden=false;}
       if(navigator.setAppBadge) navigator.setAppBadge(cnt).catch(()=>{});
 
+      var ck='kakao_auth_cleared_'+String(d.updated_at||'1').slice(0,24);
+      var ac=false; try{ac=localStorage.getItem(ck)==='1';}catch(e){}
+      if(ac){
+        document.body.classList.remove('kakao-alert-active');
+        if(el) el.hidden=true;
+        if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
+        return;
+      }
       if(!document.getElementById('kakaoAuthModal')){
         var ov=document.createElement('div');
         ov.id='kakaoAuthModal';
@@ -1640,10 +1648,18 @@ window.APP_DATA = {
           +'<div style="font-size:28px;margin-bottom:6px;">🚨</div>'
           +'<div style="font-size:15px;font-weight:800;color:#fca5a5;margin-bottom:8px;">카카오 보안 인증 대기 중</div>'
           +'<div style="font-size:13px;line-height:1.5;color:#e2e8f0;margin-bottom:16px;">'+(d.message||'')+'</div>'
-          +'<button type="button" id="kakaoAuthModalOk" style="width:100%;padding:11px;border:none;border-radius:10px;background:#ef4444;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">확인 (화면 보기)</button>'
+          +'<button type="button" id="kakaoAuthModalClear" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#fff;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:8px;">✅ 인증 완료 (경고 해제)</button>'
+          +'<button type="button" id="kakaoAuthModalOk" style="width:100%;padding:10px;border:1px solid rgba(148,163,184,0.35);border-radius:10px;background:rgba(255,255,255,0.06);color:#cbd5e1;font-size:13px;font-weight:700;cursor:pointer;">나중에 (화면만 보기)</button>'
           +'</div>';
         document.body.appendChild(ov);
         document.getElementById('kakaoAuthModalOk').onclick=function(){ov.remove();};
+        document.getElementById('kakaoAuthModalClear').onclick=function(){
+          try{localStorage.setItem(ck,'1');}catch(e){}
+          ov.remove(); document.body.classList.remove('kakao-alert-active');
+          if(el) el.hidden=true;
+          if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
+          fetch('https://script.google.com/macros/s/AKfycbxGHXWyVXZfiMdxTdv-f0Yj30T092M8jlt0Ooe0rbnvxpJh8Iw94_b53QrWGUyPttYtGw/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({channel:'SYSTEM',video_id:'kakao_auth_cleared',title:'[인증 해제] 카카오 보안 인증 완료',status:'hold',memo:'대표님 팝업 1탭 해제'})}).catch(()=>{});
+        };
       }
 
     }else{
