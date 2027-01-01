@@ -1631,6 +1631,21 @@ window.APP_DATA = {
       document.title='('+cnt+') 블로그 파이프라인';
       if(el){el.textContent='⚠️ '+(d.message||('카카오 로그인·보안 인증 미완료로 블로그 발행이 멈췄습니다! → 학교 PC(크롬 원격 데스크톱)에서 카카오톡 승인·로그인 1회 해 주세요 ('+cnt+'건)'));el.hidden=false;}
       if(navigator.setAppBadge) navigator.setAppBadge(cnt).catch(()=>{});
+
+      if(!document.getElementById('kakaoAuthModal')){
+        var ov=document.createElement('div');
+        ov.id='kakaoAuthModal';
+        ov.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(4,9,18,0.78);display:flex;align-items:center;justify-content:center;padding:20px;';
+        ov.innerHTML='<div style="max-width:340px;width:100%;background:#11243c;border:2px solid #ef4444;border-radius:16px;padding:20px;box-shadow:0 0 32px rgba(239,68,68,0.5);text-align:center;color:#f8fafc;">'
+          +'<div style="font-size:28px;margin-bottom:6px;">🚨</div>'
+          +'<div style="font-size:15px;font-weight:800;color:#fca5a5;margin-bottom:8px;">카카오 보안 인증 대기 중</div>'
+          +'<div style="font-size:13px;line-height:1.5;color:#e2e8f0;margin-bottom:16px;">'+(d.message||'')+'</div>'
+          +'<button type="button" id="kakaoAuthModalOk" style="width:100%;padding:11px;border:none;border-radius:10px;background:#ef4444;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">확인 (화면 보기)</button>'
+          +'</div>';
+        document.body.appendChild(ov);
+        document.getElementById('kakaoAuthModalOk').onclick=function(){ov.remove();};
+      }
+
     }else{
       document.body.classList.remove('kakao-alert-active');
       if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
