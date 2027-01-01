@@ -1,0 +1,50 @@
+name: Daily Blog Scout
+
+on:
+  schedule:
+    # 03:30 Asia/Seoul (18:30 UTC on the previous day)
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-blog-scout
+  cancel-in-progress: false
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Test evidence gates
+        run: python -m unittest discover -s tests -p 'test_daily_blog_scout.py' -v
+
+      - name: Collect current search evidence
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: python scripts/daily_blog_scout.py
+
+      - name: Commit refreshed research data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/topics.json data/buffer.json
+          if git diff --cached --quiet; then
+            echo "No research-data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: refresh daily Fast Follower research"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
