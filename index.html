@@ -1697,6 +1697,13 @@ window.APP_DATA = {
 (function(){
   var ts = '?t=' + Date.now();
   function esc(s){return String(s||'').replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function safeBenchmarkUrl(value){
+    try {
+      var u=new URL(value);
+      if(u.protocol==='https:' && (u.hostname==='blog.naver.com'||u.hostname==='m.blog.naver.com')) return u.href;
+    } catch(e) {}
+    return '';
+  }
   fetch('./data/publish_status.json'+ts).then(r=>r.json()).then(d=>{
     var m=document.getElementById('libSyncMeta');
     if(m && d.updated_at) m.textContent='갱신 '+String(d.updated_at).slice(5,16).replace('T',' ');
@@ -1714,8 +1721,20 @@ window.APP_DATA = {
     document.getElementById('libTopicsCnt').textContent=arr.length;
     document.getElementById('libTopicsList').innerHTML=arr.map(function(x){
       var label=(typeof x==='string')?x:(x.title||x.name||'');
-      var blog=(x&&x.blog)?(' <span style="color:#94a3b8;">['+esc(x.blog)+']</span>'):'';
-      return '<li style="margin:3px 0;">'+esc(label)+blog+'</li>';
+      var blogName=(x&&x.blog)||((x&&x.channel)||'');
+      var blog=blogName?(' <span style="color:#94a3b8;">['+esc(blogName)+']</span>'):'';
+      var isTistory=typeof x==='object' && /티스토리|tistory/i.test(blogName);
+      var proof=(x&&x.fast_follower_evidence)||{};
+      var gate=proof.gate_status||'';
+      var badge='';
+      if(isTistory){
+        var gateText=gate==='ready'?'Fast Follower 통과':(gate==='pending_plus_one_proof'?'+1 증빙 대기':(gate?'검색 근거 보완':'Fast Follower 근거 대기'));
+        var safeUrl=(x&&typeof x.benchmark_url==='string')?safeBenchmarkUrl(x.benchmark_url):'';
+        var url=safeUrl?'<a href="'+esc(safeUrl)+'" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">벤치마크 1위</a> · ':'';
+        var demand=(x&&x.search_demand_evidence&&x.search_demand_evidence.max_relative_index!=null)?(' · DataLab 상대지수 '+esc(x.search_demand_evidence.max_relative_index)) : '';
+        badge=' <small style="color:'+(gate==='ready'?'#6ee7b7':'#fcd34d')+';">['+url+esc(gateText)+demand+']</small>';
+      }
+      return '<li style="margin:3px 0;">'+esc(label)+blog+badge+'</li>';
     }).join('');
   }).catch(()=>{});
   fetch('./data/naver_course_curriculum.json'+ts).then(r=>r.json()).then(d=>{
