@@ -1669,5 +1669,71 @@ window.APP_DATA = {
   }).catch(()=>{});
 })();
 </script>
+
+<section id="liveDataLibrary" style="max-width:860px;margin:16px auto 28px;padding:0 14px;font-family:inherit;">
+  <div style="background:#0f1d30;border:1px solid rgba(148,163,184,0.22);border-radius:14px;padding:14px 16px;color:#e2e8f0;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <strong style="font-size:15px;color:#f8fafc;">📚 저장된 글감·발행 가능 원고 (실시간 연결)</strong>
+      <span id="libSyncMeta" style="font-size:11px;color:#94a3b8;">불러오는 중…</span>
+    </div>
+    <div id="libReadyBox" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.38);font-size:13px;"></div>
+    <details style="margin:6px 0;background:rgba(255,255,255,0.03);border-radius:10px;padding:8px 10px;">
+      <summary style="cursor:pointer;font-weight:700;font-size:13px;color:#93c5fd;">🎯 우선순위 글감 목록 (<span id="libTopicsCnt">0</span>편)</summary>
+      <ul id="libTopicsList" style="margin:8px 0 2px;padding-left:18px;font-size:12.5px;line-height:1.55;color:#cbd5e1;"></ul>
+    </details>
+    <details style="margin:6px 0;background:rgba(255,255,255,0.03);border-radius:10px;padding:8px 10px;">
+      <summary style="cursor:pointer;font-weight:700;font-size:13px;color:#fde68a;">🎓 네이버 왕초보 강좌 커리큘럼 (<span id="libCourseCnt">0</span>강)</summary>
+      <ul id="libCourseList" style="margin:8px 0 2px;padding-left:18px;font-size:12.5px;line-height:1.55;color:#cbd5e1;"></ul>
+    </details>
+    <details style="margin:6px 0;background:rgba(255,255,255,0.03);border-radius:10px;padding:8px 10px;">
+      <summary style="cursor:pointer;font-weight:700;font-size:13px;color:#a7f3d0;">🗂️ 50편 마스터 글감 창고 (<span id="libMasterCnt">0</span>편)</summary>
+      <ul id="libMasterList" style="margin:8px 0 2px;padding-left:18px;font-size:12.5px;line-height:1.55;color:#cbd5e1;"></ul>
+    </details>
+  </div>
+</section>
+<script>
+(function(){
+  var ts = '?t=' + Date.now();
+  function esc(s){return String(s||'').replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  fetch('./data/publish_status.json'+ts).then(r=>r.json()).then(d=>{
+    var m=document.getElementById('libSyncMeta');
+    if(m && d.updated_at) m.textContent='갱신 '+String(d.updated_at).slice(5,16).replace('T',' ');
+    var items=d.approved_ready_items||[];
+    if(items.length){
+      var box=document.getElementById('libReadyBox');
+      box.style.display='block';
+      box.innerHTML='<div style="font-weight:800;color:#6ee7b7;margin-bottom:4px;">✅ 발행 가능 원고 '+items.length+'편</div>'+items.map(function(x){
+        return '<div>· <strong>'+esc(x.shop)+'</strong> — '+esc(x.title)+' <span style="color:#94a3b8;">('+esc(x.status)+')</span></div>';
+      }).join('');
+    }
+  }).catch(()=>{});
+  fetch('./data/topics.json'+ts).then(r=>r.json()).then(d=>{
+    var arr=Array.isArray(d)?d:(d.topics||[]);
+    document.getElementById('libTopicsCnt').textContent=arr.length;
+    document.getElementById('libTopicsList').innerHTML=arr.map(function(x){
+      var label=(typeof x==='string')?x:(x.title||x.name||'');
+      var blog=(x&&x.blog)?(' <span style="color:#94a3b8;">['+esc(x.blog)+']</span>'):'';
+      return '<li style="margin:3px 0;">'+esc(label)+blog+'</li>';
+    }).join('');
+  }).catch(()=>{});
+  fetch('./data/naver_course_curriculum.json'+ts).then(r=>r.json()).then(d=>{
+    var arr=Array.isArray(d)?d:(d.lessons||d.curriculum||d.modules||[]);
+    document.getElementById('libCourseCnt').textContent=arr.length;
+    document.getElementById('libCourseList').innerHTML=arr.map(function(x){
+      var t=(typeof x==='string')?x:(x.title||x.name||x.lesson||'');
+      return '<li style="margin:3px 0;">'+esc(t)+'</li>';
+    }).join('');
+  }).catch(()=>{});
+  fetch('./data/master_50_episodes.json'+ts).then(r=>r.json()).then(d=>{
+    var arr=Array.isArray(d)?d:(d.episodes||d.items||d.topics||[]);
+    document.getElementById('libMasterCnt').textContent=arr.length;
+    document.getElementById('libMasterList').innerHTML=arr.map(function(x){
+      var t=(typeof x==='string')?x:(x.title||x.working_title||x.topic||'');
+      return '<li style="margin:3px 0;">'+esc(t)+'</li>';
+    }).join('');
+  }).catch(()=>{});
+})();
+</script>
+
 </body>
 </html>
