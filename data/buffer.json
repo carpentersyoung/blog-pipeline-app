@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T08:08:00+09:00",
+  "updated_at": "2027-01-02T08:16:00+09:00",
   "daily_target": "UNLIMITED",
   "draft_bank_count": 0,
   "approved_buffer_count": 0,
@@ -38,5 +38,6 @@
     ],
     "datalab_warning": "NAVER DataLab returns relative indices, not absolute query counts. Do not compare separate topic indices directly."
   },
-  "mode": "2AXIS_UNLIMITED_TISTORY_ONLY"
+  "mode": "2AXIS_UNLIMITED_TISTORY_ONLY",
+  "publish_mode": "HOLD_BUFFER_ONLY"
 }
