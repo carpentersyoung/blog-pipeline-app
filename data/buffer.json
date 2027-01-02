@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T08:19:00+09:00",
+  "updated_at": "2027-01-02T14:03:01+09:00",
   "daily_target": "UNLIMITED",
   "draft_bank_count": 0,
   "approved_buffer_count": 0,
@@ -7,11 +7,11 @@
   "topics_total": 29,
   "fast_follower_verified_count": 0,
   "fast_follower_total": 14,
-  "scout_workflow": "daily_blog_scout.yml · 03:30 KST · research only (no post publishing)",
+  "scout_workflow": "daily_blog_scout.yml · 조사 결과만 갱신 · 글 발행 없음",
   "note": "03:30 자동 서베이 -> 04:00~09:00 초안/캡처/검수 -> approved 버퍼에서 매일 14:00 4편 인출",
   "tistory_topic_candidates": 14,
-  "last_scout_at": null,
-  "last_scout_status": "not_run",
+  "last_scout_at": "2027-01-02T14:03:01+09:00",
+  "last_scout_status": "success",
   "stock_counts_as_of": "2027-01-01T23:00:00+09:00",
   "batch_pipeline": {
     "draft_bank_target": "10-20 drafts",
