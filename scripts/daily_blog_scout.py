@@ -157,10 +157,18 @@ def _blog_result(topic: dict[str, Any], query: str, headers: dict[str, str]) -> 
     }
 
 
+def _trend_keyword(query: str) -> str:
+    # DataLab Search Trend rejects long full-sentence titles with punctuation (HTTP 400).
+    cleaned = re.sub(r"[^0-9A-Za-z가-힣\s]", " ", query)
+    words = [w for w in cleaned.split() if len(w) >= 2]
+    short = " ".join(words[:2]).strip()
+    return (short or query)[:20].strip()
+
+
 def _datalab_batch(candidates: list[tuple[str, dict[str, Any], str]], headers: dict[str, str], start_date: str, end_date: str) -> dict[str, dict[str, Any]]:
     groups = [
-        {"groupName": str(topic.get("id") or f"topic_{index}")[:40], "keywords": [query]}
-        for index, (index_key, topic, query) in enumerate(candidates)
+        {"groupName": str(topic.get("id") or f"topic_{index_key}")[:40], "keywords": [_trend_keyword(query)]}
+        for index_key, topic, query in candidates
     ]
     body = json.dumps({
         "startDate": start_date,
@@ -168,10 +176,16 @@ def _datalab_batch(candidates: list[tuple[str, dict[str, Any], str]], headers: d
         "timeUnit": "date",
         "keywordGroups": groups,
     }, ensure_ascii=False).encode("utf-8")
-    response = _request_json(DATALAB_URL, _headers(
-        headers["X-NCP-APIGW-API-KEY-ID"], headers["X-NCP-APIGW-API-KEY"], json_body=True
-    ), body)
-    by_group = {str(r.get("title")): r for r in response.get("results", []) if isinstance(r, dict)}
+    try:
+        response = _request_json(DATALAB_URL, _headers(
+            headers["X-NCP-APIGW-API-KEY-ID"], headers["X-NCP-APIGW-API-KEY"], json_body=True
+        ), body)
+        by_group = {str(r.get("title")): r for r in response.get("results", []) if isinstance(r, dict)}
+    except RuntimeError as exc:
+        if "HTTP 400" in str(exc):
+            by_group = {}
+        else:
+            raise
     out: dict[str, dict[str, Any]] = {}
     for (index_key, topic, query), group in zip(candidates, groups):
         result = by_group.get(group["groupName"], {})
@@ -184,7 +198,7 @@ def _datalab_batch(candidates: list[tuple[str, dict[str, Any], str]], headers: d
                 continue
         out[index_key] = {
             "provider": "NAVER DataLab Search Trend API",
-            "query": query,
+            "query": group["keywords"][0],
             "period_start": start_date,
             "period_end": end_date,
             "time_unit": "date",
