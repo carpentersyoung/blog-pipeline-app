@@ -23,8 +23,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from zoneinfo import ZoneInfo
 
 KST = ZoneInfo("Asia/Seoul")
-DATALAB_URL = "https://openapi.naver.com/v1/datalab/search"
-BLOG_SEARCH_URL = "https://openapi.naver.com/v1/search/blog.json"
+DATALAB_URL = "https://naverapihub.apigw.ntruss.com/search-trend/v1/search"
+BLOG_SEARCH_URL = "https://naverapihub.apigw.ntruss.com/search/v1/blog"
 MAX_TOPICS_PER_DATALAB_REQUEST = 5
 PLUS_ONE_KINDS = {"calculation", "direct_capture", "deadline"}
 TREND_NOTE = (
@@ -50,8 +50,8 @@ def topic_query(topic: dict[str, Any]) -> str:
 
 def _headers(client_id: str, client_secret: str, *, json_body: bool = False) -> dict[str, str]:
     headers = {
-        "X-Naver-Client-Id": client_id,
-        "X-Naver-Client-Secret": client_secret,
+        "X-NCP-APIGW-API-KEY-ID": client_id,
+        "X-NCP-APIGW-API-KEY": client_secret,
         "User-Agent": "blog-pipeline-daily-scout/1.0",
     }
     if json_body:
@@ -137,7 +137,7 @@ def _resolve_benchmark_link(value: Any) -> str | None:
 
 
 def _blog_result(topic: dict[str, Any], query: str, headers: dict[str, str]) -> dict[str, Any] | None:
-    params = urlencode({"query": query, "display": 10, "sort": "sim"})
+    params = urlencode({"query": query, "display": 10, "sort": "sim", "format": "json"})
     response = _request_json(f"{BLOG_SEARCH_URL}?{params}", headers)
     items = response.get("items") or []
     if not items:
@@ -169,7 +169,7 @@ def _datalab_batch(candidates: list[tuple[str, dict[str, Any], str]], headers: d
         "keywordGroups": groups,
     }, ensure_ascii=False).encode("utf-8")
     response = _request_json(DATALAB_URL, _headers(
-        headers["X-Naver-Client-Id"], headers["X-Naver-Client-Secret"], json_body=True
+        headers["X-NCP-APIGW-API-KEY-ID"], headers["X-NCP-APIGW-API-KEY"], json_body=True
     ), body)
     by_group = {str(r.get("title")): r for r in response.get("results", []) if isinstance(r, dict)}
     out: dict[str, dict[str, Any]] = {}
