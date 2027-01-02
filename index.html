@@ -1780,5 +1780,49 @@ fetch('./data/buffer.json?v='+Date.now()).then(r=>r.json()).then(b=>{
   el.innerHTML='<strong>📦 티스토리 배치·버퍼</strong> · 초안창고 <b>'+b.draft_bank_count+'편</b> → 검수완료 <b>'+b.approved_buffer_count+'편</b> ('+b.days_of_runway+'일치 · 일 '+b.daily_target+'편 인출) · <b>Fast Follower 근거 '+b.fast_follower_verified_count+'/'+b.fast_follower_total+'건</b> · <span style="color:#fcd34d;">'+b.scout_workflow+'</span>';
 }).catch(()=>{});
 </script>
+<script>
+(function liveSyncBlogBoard(){
+  fetch('https://carpentersyoung.github.io/channel-stats/live_stats.json?v='+Date.now())
+    .then(function(r){ return r.json(); })
+    .then(function(ls){
+      var shops = {};
+      (ls.tistory_shops || []).forEach(function(s){ shops[s.shop_number] = s; });
+      var nowK = new Date(Date.now() + 9*3600*1000);
+      var todayStr = nowK.toISOString().slice(0,10);
+      var todayDay = Date.UTC(nowK.getUTCFullYear(), nowK.getUTCMonth(), nowK.getUTCDate());
+      var lead = document.getElementById('boardLead');
+      var mTs = ls.measured_at ? ls.measured_at.slice(5,16).replace('T',' ') : '';
+      if (lead) lead.textContent = '마지막 발행에서 오늘('+todayStr+')까지 며칠 비었는지 실시간 RSS(매시간 자동 갱신 · 최신 '+mTs+')로 봅니다. 2일 이상이면 빨간 경보입니다.';
+      var box = document.getElementById('blogList');
+      if (!box) return;
+      var items = [
+        {n:1, label:'1호점 나미꼬의 실전 노트'},
+        {n:2, label:'2호점 나미꼬의 AI 실전노트'},
+        {n:3, label:'3호점 나미꼬의 고정비 노트', merged:true},
+        {n:4, label:'4호점 나미꼬의 은퇴 노트'},
+        {n:5, label:'5호점 나미꼬의 자동차 노트'},
+        {n:0, label:'네이버 나미꼬의 세살다방', paused:true}
+      ];
+      box.innerHTML = items.map(function(it){
+        if (it.merged) return '<div class="brow merged"><span class="dot"></span><div class="bmain"><div class="bname">'+it.label+'</div><div class="bmeta">1호점으로 통합 — 발행 대상에서 뺌</div></div><span class="badge">통합</span></div>';
+        if (it.paused) return '<div class="brow"><span class="dot"></span><div class="bmain"><div class="bname">'+it.label+'</div><div class="bmeta">자동화 불가로 중단(PAUSE)</div></div><span class="badge warn">PAUSE</span></div>';
+        var s = shops[it.n] || {};
+        var p = (s.posts && s.posts[0]) || null;
+        if (!p || !p.pub_date) return '<div class="brow"><span class="dot"></span><div class="bmain"><div class="bname">'+it.label+'</div><div class="bmeta">RSS에 글이 없습니다</div></div><span class="badge warn">기록 없음</span></div>';
+        var dt = new Date(p.pub_date);
+        var kst = new Date(dt.getTime() + 9*3600*1000);
+        var pDay = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
+        var gap = Math.max(0, Math.round((todayDay - pDay)/86400000));
+        var mmdd = String(kst.getUTCMonth()+1).padStart(2,'0')+'-'+String(kst.getUTCDate()).padStart(2,'0')+' '+String(kst.getUTCHours()).padStart(2,'0')+':'+String(kst.getUTCMinutes()).padStart(2,'0');
+        var dotCls = gap === 0 ? 'ok' : (gap >= 2 ? 'red' : 'warn');
+        var badge = gap === 0 ? '오늘 발행' : (gap + '일 공백');
+        var rowCls = 'brow' + (gap >= 2 ? ' red' : '');
+        var safeTitle = String(p.title||'').replace(/</g,'&lt;');
+        var inner = '<span class="dot '+dotCls+'"></span><div class="bmain"><div class="bname">'+it.label+'</div><div class="bmeta">마지막 '+mmdd+' · '+safeTitle+'</div></div><span class="badge '+dotCls+'">'+badge+'</span>';
+        return p.url ? ('<a class="'+rowCls+'" href="'+p.url+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">'+inner+'</a>') : ('<div class="'+rowCls+'">'+inner+'</div>');
+      }).join('');
+    }).catch(function(){});
+})();
+</script>
 </body>
 </html>
