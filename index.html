@@ -167,7 +167,12 @@ body.kakao-alert-active::after {
   <meta name="theme-color" content="#142036">
 </head>
 <body>
-<div id="modeBannerBlog20270101" style="background:#0f172a;color:#6ee7b7;border-bottom:1px solid #1e293b;padding:7px 12px;font-size:11.5px;font-weight:700;text-align:center;">🚀 실전 자동화 검증 (4×3 = 12편) · 티스토리 4채널 <b>제작→검수→자동 게시 × 3회</b> · 네이버/위탁/롱폼 PAUSE</div>
+<style>
+.kpis{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:6px!important;margin:6px 0 8px!important}
+.kpis .kpi{padding:7px 4px!important;border-radius:10px!important;text-align:center!important;min-height:0!important}
+.kpis .kpi b,.kpis .kpi .v{font-size:15px!important;line-height:1.15!important}
+.kpis .kpi span,.kpis .kpi .l{font-size:10px!important;white-space:nowrap!important}
+</style>
 <div class="wrap">
   <header>
     <h1>블로그 파이프라인</h1>
@@ -176,16 +181,25 @@ body.kakao-alert-active::after {
       <span style="color:#cbd5e1;">① <b>검색어트렌드 급등 기울기</b> · ② <b>경쟁 문서 수</b> (적을수록 상위 노출 유리) · ③ <b>상위 1등 글 최신도 + Fast Follower(+1 차별점)</b></span>
     </div>
   <div id="kakaoAuthAlert" hidden style="margin:6px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:12.5px;font-weight:700;"></div>
-    <p class="sub" id="subline">설정을 불러오는 중입니다.</p>
+    <p class="sub" id="subline" style="display:none;"></p>
     <div class="statusbar" id="statusBar"></div>
   </header>
 
-  <nav><div class="tabs" role="tablist">
+  <nav><div class="tabs" role="tablist" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
     <button class="tab" role="tab" data-tab="board" aria-selected="true" aria-label="발행 보드"><span class="tn">①</span>발행 보드</button>
-    <button class="tab" role="tab" data-tab="search" aria-selected="false" aria-label="검색 등록"><span class="tn">②</span>검색 등록</button>
-    <button class="tab" role="tab" data-tab="topics" aria-selected="false" aria-label="주제 창고"><span class="tn">③</span>주제 창고</button>
-    <button class="tab" role="tab" data-tab="rules" aria-selected="false" aria-label="규칙과 로그"><span class="tn">④</span>규칙·로그</button>
+    <button class="tab" role="tab" data-tab="topics" aria-selected="false" aria-label="주제 창고"><span class="tn">②</span>주제 창고</button>
+    <button id="toggleBlogInternal" type="button" style="margin-left:auto;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#94a3b8;font-size:11px;cursor:pointer;">⚙ 내부용 보기</button>
+    <div id="blogInternalWrap" style="display:none;width:100%;gap:5px;flex-wrap:wrap;margin-top:4px;">
+      <button class="tab" role="tab" data-tab="search" aria-selected="false" aria-label="검색 등록">검색 등록</button>
+      <button class="tab" role="tab" data-tab="rules" aria-selected="false" aria-label="규칙과 로그">규칙·로그</button>
+    </div>
   </div></nav>
+  <script>
+  (function(){
+    var b=document.getElementById('toggleBlogInternal'), w=document.getElementById('blogInternalWrap');
+    if(b&&w){ b.onclick=function(){ var o=w.style.display==='flex'; w.style.display=o?'none':'flex'; b.textContent=o?'⚙ 내부용 보기':'⚙ 내부용 접기'; }; }
+  })();
+  </script>
 
   <section id="board" class="on">
     <div class="kpis" id="kpiRow"></div>
